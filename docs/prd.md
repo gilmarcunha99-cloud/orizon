@@ -25,7 +25,7 @@ Fonte: [specs/01-login-web.md](specs/01-login-web.md).
 - **[código]** Toda conta nova nasce Visitante (trigger `ao_criar_conta`); perfis internos são dados na tela 2.1.
 - **[código]** Primeiro acesso web **pausado** em 27/11: `/primeiro-acesso` redireciona para `/entrar`. O fluxo (e-mail, código, senha, dados, aceite de termos) fica guardado para o celular.
 - **[código]** Rotas `/inicio` e `/m/...` exigem sessão.
-- **[código]** Páginas `/termos` e `/privacidade` são referenciadas e não existem.
+- **[código]** Páginas `/termos` e `/privacidade` publicadas na versão 1.0 em 28/11/2026 (texto da Laks, revisão de Adriano pendente; dados da empresa entre colchetes).
 - **Decisão para a migração [decidida por Adriano em 28/11/2026: código]:** o Firebase Auth não envia código de 6 dígitos nativamente, só link. Como a tela aprovada usa código e hoje nem o Supabase está mandando código, a Laks vai implementar o código no servidor: gera, guarda o HMAC com validade de 24 h em `codigosAcesso/{email}`, envia por Nodemailer e, ao validar, emite a sessão ou o link de redefinição. Mantém a experiência aprovada e elimina a dependência do provedor.
 
 ## Módulo Plataforma (exclusivo do Admin)
