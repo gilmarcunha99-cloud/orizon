@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
-import { cnpjOk, CLIENTE_VAZIO, fixoOk, type DadosCliente, type EventoCliente } from "../app/(painel)/cadastros/clienteRegras.ts";
+import { cnpjOk, CLIENTE_VAZIO, fixoOk, type DadosCliente } from "../app/(painel)/cadastros/clienteRegras.ts";
 import { CATEGORIAS, CONTA_TIPOS, FORNECEDOR_VAZIO, MEIOS_PAGAMENTO, PIX_TIPOS, type DadosFornecedor } from "../app/(painel)/cadastros/fornecedorRegras.ts";
 import { PARTICIPACOES, PATROCINADOR_VAZIO, type DadosPatrocinador } from "../app/(painel)/cadastros/patrocinadorRegras.ts";
 import { cpfOk } from "../app/(painel)/plataforma/usuarioRegras.ts";
@@ -282,24 +282,7 @@ export async function carregarEmpresa(db: Firestore, ator: Ator | null, papel: P
   return { ...docParaLinha(id, e), ativo: !(e.tiposInativos ?? []).includes(papel), tipos: e.tipos };
 }
 
-const dataIso = (v: unknown) => {
-  if (!v) return "";
-  if (typeof v === "string") return v.slice(0, 10);
-  const d = v instanceof Date ? v : (v as { toDate?: () => Date }).toDate?.();
-  return d ? d.toISOString().slice(0, 10) : "";
-};
-
-/** Eventos ligados aos clientes. Quem vê Clientes vê esses eventos, mesmo sem acesso ao módulo Eventos. */
-export async function eventosDoCliente(db: Firestore, ator: Ator | null, clienteId?: string): Promise<EventoCliente[]> {
-  if (!pode(ator, "cadastros.clientes", "ver")) return [];
-  const consulta = clienteId ? db.collection("eventos").where("clienteId", "==", clienteId) : db.collection("eventos");
-  const s = await consulta.get();
-  return s.docs
-    .map((x) => ({ id: x.id, e: x.data() as { clienteId?: string | null; nome: string; dataInicio?: unknown; local?: string | null; excluidoEm?: unknown } }))
-    .filter(({ e }) => e.clienteId && !e.excluidoEm)
-    .map(({ id, e }) => ({ cliente_id: e.clienteId as string, evento_id: id, nome: e.nome, data_inicio: dataIso(e.dataInicio), local: e.local ?? null }))
-    .sort((a, b) => b.data_inicio.localeCompare(a.data_inicio) || a.nome.localeCompare(b.nome, "pt-BR"));
-}
+export { eventosDoCliente } from "./eventos.ts";
 
 // ---------------------------------------------------------------- por tela
 

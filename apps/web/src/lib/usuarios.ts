@@ -7,6 +7,7 @@ import { registrarLog, registrarLogAvulso } from "./auditoria.ts";
 import { gerarCodigo } from "./codigos.ts";
 import { enviarRegistrando, ultimoEmail, type Correio } from "./correio.ts";
 import { emailConvite } from "./emails.ts";
+import { inscricoesDaPessoa, type Inscricao } from "./eventos.ts";
 import { chaveUnica, donoDe, trocarUnico } from "./unicos.ts";
 import { celularOk, EMAIL_RE, nascimentoOk } from "./validation.ts";
 
@@ -145,14 +146,7 @@ export async function listarUsuarios(db: Firestore, ator: Ator | null): Promise<
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
-export type Inscricao = { evento: string; data: string; origem: string };
-
-const dataIso = (v: unknown) => {
-  if (!v) return "";
-  if (typeof v === "string") return v.slice(0, 10);
-  const d = v instanceof Date ? v : (v as { toDate?: () => Date }).toDate?.();
-  return d ? d.toISOString().slice(0, 10) : "";
-};
+export type { Inscricao } from "./eventos.ts";
 
 /** Ficha da pessoa para a edição (2.1), com as inscrições como atleta. null se não existir. */
 export async function carregarUsuario(db: Firestore, ator: Ator | null, id: string): Promise<{ dados: DadosUsuario; inscricoes: Inscricao[] } | null> {
@@ -163,14 +157,7 @@ export async function carregarUsuario(db: Firestore, ator: Ator | null, id: stri
   if (!s.exists) return null;
   const x = s.data() as DocUsuario;
   if (x.excluidoEm) return null;
-  const papeis = await db.collectionGroup("papeis").where("usuarioId", "==", id).where("perfil", "==", "atleta").get();
-  const inscricoes = await Promise.all(
-    papeis.docs.map(async (p) => {
-      const ev = p.ref.parent.parent ? await p.ref.parent.parent.get() : null;
-      const e = ev?.data() as { nome?: string; dataInicio?: unknown } | undefined;
-      return { evento: e?.nome ?? "Evento", data: dataIso(e?.dataInicio), origem: (p.data() as { origem?: string }).origem ?? "manual" };
-    }),
-  );
+  const inscricoes = await inscricoesDaPessoa(db, id);
   return {
     dados: {
       id,
