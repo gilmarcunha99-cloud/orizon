@@ -40,12 +40,11 @@ O fornecedor marca na ficha quais itens oferece. **Sem preço no cadastro**: pre
 | Equipamento sem origem | Marque a origem: próprio, alugado ou os dois. |
 | Próprio sem quantidade | Informe a quantidade própria. |
 
-## Banco
-- Tabela `item` (tipo `servico` / `mercadoria` / `equipamento`) e `fornecedor_item` (empresa × item, sem preço).
-- Funções: `catalogo_itens(tipo)` (lista com a contagem de fornecedores), `salvar_item(id, dados)`,
-  `salvar_fornecedor(id, dados)` (grava a ficha via `salvar_empresa` e troca os itens marcados na mesma transação).
+## Banco (Firestore, migração de stack de 28/11/2026)
+- Coleção `itens/{id}` com o tipo (`servico` / `mercadoria` / `equipamento`); nome único por tipo em `unicos/item_<tipo>_*`.
+- Os itens que cada fornecedor oferece ficam na empresa (`itensOferecidos[]`); cada item guarda `fornecedoresQtd`, atualizado na mesma transação em que o fornecedor é salvo.
 - Auditoria: `servico.criar/editar`, `mercadoria.criar/editar`, `equipamento.criar/editar`, `fornecedor.itens` (quantos entraram e saíram).
-- Código: `apps/web/src/app/(painel)/cadastros/` (`CatalogoTela.tsx`, `ItensOferecidos.tsx`, `catalogoRegras.ts`).
+- Regras em `apps/web/src/lib/itens.ts`, testadas em `scripts/testar-itens.mjs`. Telas em `apps/web/src/app/(painel)/cadastros/` (`CatalogoTela.tsx`, `ItensOferecidos.tsx`, `catalogoRegras.ts`).
 
 ## Decisões do Gilmar (27/11/2026)
 - Itens associados ao fornecedor no cadastro, sem preço; preço e prazo só no orçamento (que guardará o histórico por fornecedor).
