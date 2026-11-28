@@ -1,8 +1,8 @@
 import tokens from "../../../../packages/brand/tokens/tokens.json" with { type: "json" };
 
 /**
- * Textos e HTML dos e-mails de acesso, reproduzindo os modelos aprovados que ficavam em
- * supabase/templates/ (convite, redefinir senha, código de acesso). As cores vêm de packages/brand.
+ * Textos e HTML dos e-mails de acesso, reproduzindo os modelos aprovados em 26/11/2026
+ * (convite, redefinir senha, código de acesso). As cores vêm de packages/brand.
  * Funções puras: testadas em scripts/testar-emails.mjs.
  */
 

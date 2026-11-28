@@ -2,7 +2,7 @@
 //
 // Cada teste é um script Node puro que importa os .ts de regra direto (type stripping do Node,
 // 22.18 ou superior) e sai com código 1 quando algo falha. Sem framework de propósito: a regra
-// que precisa de teste vive em *Regras.ts ou lib/*.ts sem React nem Supabase.
+// que precisa de teste vive em *Regras.ts ou lib/*.ts sem React, recebendo banco e Auth como parâmetro.
 //
 // Uso (em apps/web): npm test
 import fs from "node:fs";

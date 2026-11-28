@@ -11,7 +11,7 @@ export const PASSWORD_RULES = [
 
 export const passwordOk = (s: string) => PASSWORD_RULES.every((r) => r.test(s));
 
-/** Traduz as mensagens de erro do Supabase Auth para o usuário. */
+/** Traduz as mensagens de erro do login (Firebase Auth e rotas do servidor) para o usuário. */
 export function authErrorMessage(message?: string): string {
   const m = (message ?? "").toLowerCase();
   // Códigos do Firebase Auth (auth/...) e textos das rotas do servidor.

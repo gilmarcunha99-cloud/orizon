@@ -17,8 +17,3 @@ export const firebaseWeb = {
 export const firebaseConfigurado = Boolean(firebaseWeb.apiKey && firebaseWeb.projectId);
 
 export const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "1.0.0";
-
-// Supabase: some na tarefa 1.15 da migração, quando nenhuma tela usar mais.
-export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-export const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-export const supabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);

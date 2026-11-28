@@ -4,7 +4,7 @@ import { chaveUnica, normalizarNome } from "./unicos.ts";
 
 /**
  * Dados de referência gravados uma vez em cada projeto (scripts/semear.mjs).
- * Reproduzem as cargas das migrações Supabase de 26/11 e 27/11: os 10 perfis do sistema com as
+ * Reproduzem as cargas das migrações SQL de 26/11 e 27/11 (no histórico do git): os 10 perfis do sistema com as
  * permissões iniciais, os 6 sub-tipos e a versão 1.0 dos termos.
  * Rodar de novo não duplica nem desfaz o que o Admin mudou: só cria o que falta.
  */

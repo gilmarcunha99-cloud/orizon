@@ -13,7 +13,7 @@ import { celularOk, EMAIL_RE, nascimentoOk } from "./validation.ts";
 
 /**
  * Tela 2.1 Usuários (spec 04). Substitui usuario + usuario_perfil + ficha_atleta, a função
- * salvar_usuario, os gatilhos de padronização e de celular único e o convite do Supabase.
+ * salvar_usuario, os gatilhos de padronização e de celular único e o convite do provedor antigo.
  * Um documento por pessoa em `usuarios/{uid}`, com o perfil e a ficha do atleta embutidos.
  */
 
