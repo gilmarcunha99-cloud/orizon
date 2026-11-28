@@ -1,10 +1,24 @@
-import type { NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/middleware";
+import { NextResponse, type NextRequest } from "next/server";
 
-export async function middleware(request: NextRequest) {
-  return updateSession(request);
+/** Rotas que exigem login. */
+const PROTEGIDAS = ["/inicio", "/m/"];
+
+/**
+ * Barreira rápida: sem o cookie de sessão, rota protegida vai para /entrar.
+ * A validação de verdade (assinatura, revogação, usuário ativo) é feita no layout do painel,
+ * que roda no Node com o Admin SDK (padrão do Vinco).
+ */
+export function middleware(request: NextRequest) {
+  const caminho = request.nextUrl.pathname;
+  if (PROTEGIDAS.some((p) => caminho.startsWith(p)) && !request.cookies.get("__session")?.value) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/entrar";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.svg|logo-orizon-sports.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/|icon.svg|logo-orizon-sports.svg).*)"],
 };

@@ -105,6 +105,13 @@ caso("mensagens do Auth traduzidas", () => {
   assert.equal(authErrorMessage("rate limit"), "Muitas tentativas. Aguarde alguns minutos.");
   assert.equal(authErrorMessage("qualquer outra coisa"), "Não foi possível concluir agora. Tente de novo.");
 });
+caso("mensagens do Firebase Auth traduzidas", () => {
+  assert.equal(authErrorMessage("auth/invalid-credential"), "E-mail ou senha incorretos.");
+  assert.equal(authErrorMessage("auth/wrong-password"), "E-mail ou senha incorretos.");
+  assert.equal(authErrorMessage("auth/too-many-requests"), "Muitas tentativas. Aguarde alguns minutos.");
+  assert.equal(authErrorMessage("auth/user-disabled"), "Usuário inativo. Fale com o administrador.");
+  assert.equal(authErrorMessage("Usuario inativo"), "Usuário inativo. Fale com o administrador.");
+});
 
 // ---------------------------------------------------------------- máscaras
 caso("máscaras de CPF, CNPJ, CEP, celular e telefone", () => {

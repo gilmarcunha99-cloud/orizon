@@ -14,6 +14,12 @@ export const passwordOk = (s: string) => PASSWORD_RULES.every((r) => r.test(s));
 /** Traduz as mensagens de erro do Supabase Auth para o usuário. */
 export function authErrorMessage(message?: string): string {
   const m = (message ?? "").toLowerCase();
+  // Códigos do Firebase Auth (auth/...) e textos das rotas do servidor.
+  if (/auth\/(invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login-credentials)/.test(m))
+    return "E-mail ou senha incorretos.";
+  if (m.includes("auth/user-disabled") || m.includes("usuario inativo")) return "Usuário inativo. Fale com o administrador.";
+  if (m.includes("auth/too-many-requests")) return "Muitas tentativas. Aguarde alguns minutos.";
+  if (m.includes("auth/network-request-failed")) return "Sem conexão com o servidor. Confira a internet e tente de novo.";
   if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
   if (m.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar.";
   if (m.includes("expired") || (m.includes("invalid") && m.includes("otp"))) return "Código inválido ou expirado. Peça um novo.";

@@ -1,7 +1,7 @@
 export function ConfigPending() {
   return (
     <p className="notice" role="status">
-      O banco deste ambiente ainda não foi configurado. As variáveis do Supabase precisam ser cadastradas na Vercel.
+      O acesso deste ambiente ainda não foi configurado. As variáveis do Firebase precisam ser cadastradas no servidor.
     </p>
   );
 }

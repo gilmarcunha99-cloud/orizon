@@ -15,7 +15,10 @@ As telas Entrar mantêm a frase dos Termos de uso e da Política de privacidade 
 
 ## Regras
 - Ao entrar com sucesso, vai para `/inicio`.
-- Link de convite ou recuperação no formato padrão do Supabase (`#access_token=...`) que cair em `/entrar` é levado para `/criar-senha`.
+- "Manter conectado" marcado: a sessão dura 14 dias. Desmarcado: termina ao fechar o navegador (migração de stack, 28/11/2026).
+- Quem já tem sessão válida e abre `/entrar` vai direto para `/inicio`.
+- Usuário inativo ou excluído não entra, mesmo com a senha certa.
+- Sair encerra a sessão em todos os navegadores da pessoa.
 - Senha forte: 8 caracteres, 1 minúscula, 1 maiúscula, 1 número e 1 símbolo, mostrados como lista de conferência.
 - Código de 6 dígitos vale 24 horas.
 
@@ -28,6 +31,7 @@ As telas Entrar mantêm a frase dos Termos de uso e da Política de privacidade 
 | Código errado ou vencido | Código inválido ou expirado. Peça um novo. |
 | Muitas tentativas | Muitas tentativas. Aguarde alguns minutos. |
 | Senha igual à anterior | A nova senha precisa ser diferente da anterior. |
+| Usuário inativo | Usuário inativo. Fale com o administrador. |
 
 ## E-mails (modelos em `supabase/templates/`)
 Convite, redefinir senha, confirmar e-mail e código de acesso. Só entram em uso quando o SMTP do Mailgrid for ligado;
