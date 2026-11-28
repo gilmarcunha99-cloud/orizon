@@ -329,7 +329,11 @@ export class AuthFalso {
       emailVerified,
       disabled,
       senha: password ?? null,
-      metadata: { lastSignInTime: null, creationTime: new Date().toUTCString() },
+      // Como o emulador: a conta nova já vem com o último acesso igual à criação.
+      metadata: (() => {
+        const agora = new Date().toUTCString();
+        return { lastSignInTime: agora, creationTime: agora };
+      })(),
     };
     this.usuarios.set(id, u);
     return clonar(u);

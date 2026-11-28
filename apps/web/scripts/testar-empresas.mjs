@@ -190,4 +190,13 @@ await caso("eventos do cliente: mais recentes primeiro, sem excluídos; quem nã
   assert.deepEqual(await E.eventosDoCliente(db, ator({})), []);
 });
 
+await caso("linha para a tela: datas do Firestore viram texto (Timestamp não atravessa para o navegador)", () => {
+  const ts = { toDate: () => new Date("2026-11-28T12:00:00Z"), _seconds: 1 };
+  const l = E.docParaLinha("x1", { tipos: ["cliente"], tiposInativos: [], tipoPessoa: "pj", documento: "1", nome: "A", criadoEm: ts, atualizadoEm: new Date("2026-11-28T13:00:00Z"), excluidoEm: null });
+  assert.equal(l.criado_em, "2026-11-28T12:00:00.000Z");
+  assert.equal(l.atualizado_em, "2026-11-28T13:00:00.000Z");
+  assert.equal(l.excluido_em, null);
+  assert.equal(l.tipo_pessoa, "pj");
+});
+
 console.log(`${casos} casos passaram`);

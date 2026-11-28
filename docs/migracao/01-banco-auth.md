@@ -72,6 +72,25 @@ Branch `migracao/stack`, um commit local por tarefa. "Conexão real pendente" = 
 | 1.15 | 28/11/2026 | Pronta. `lib/supabase/` apagado, `@supabase/ssr` e `@supabase/supabase-js` desinstalados, variáveis Supabase fora do `lib/env.ts` e do `.env.example`, `PrimeiroAcessoFlow` (pausado desde 27/11) removido e guardado no histórico do git, `scripts/criar-admin.mjs` reescrito com o Admin SDK (convite por código, confere o projeto pelo alias), `npm run semear` e `npm run conferir-firebase`. `grep -ri supabase apps/ packages/` vazio, exceto `apps/web/.env.local` (arquivo local fora do git, que não é aberto). Build, typecheck, lint e testes verdes. |
 | 1.18 | 28/11/2026 | Pronta para revisão de Adriano. `/termos` e `/privacidade` (públicas, estáticas) com o texto completo em português, versão 1.0 tirada da mesma constante que a semente grava em `termosVersao`; política conforme a LGPD (dados, finalidades, bases legais, compartilhamento com Firebase e Mailgrid, transferência internacional, retenção, direitos, cookie de sessão). Os links do login já apontavam para esses endereços. Faltam dados da Orizon Sports, marcados entre colchetes: razão social, CNPJ, endereço, e-mail de contato e do encarregado, foro. |
 
+### Homologação local (28/11/2026)
+
+Sem o projeto Firebase real, as telas foram homologadas no Chrome contra os emuladores locais do Firebase (Auth e Firestore, projeto `demo-orizon`), com o site em `next dev` e e-mails desviados para o terminal (com emulador nenhum e-mail real sai). Conferido:
+
+- Login: página de entrar, sessão por cookie, `/inicio` indo para a primeira funcionalidade do perfil, rota protegida sem sessão indo para `/entrar`.
+- 1.3 Perfis (lista com contagens; perfil novo copiando permissões, mensagem "Perfil Fotógrafo criado."), 1.4 Sub-Tipo (lista), 1.5 Permissões (salvar, mensagem do spec).
+- 2.1 Usuários: cadastro novo com padronização, Atleta e Visitante fora da lista de perfis, convite com código, botão do convite indo direto para "Criar senha", situação de acesso.
+- Senha e sessão pela API: código errado, senha fraca, gravação da senha, senha errada no Auth, sessão de navegador com "Manter conectado" desmarcado, Esqueci minha senha sem revelar cadastro e com espera de 60 segundos.
+- 2.2 Clientes (cadastro), 2.3 Fornecedores (cadastro único aproveitando os dados do cliente, item marcado), 2.6 Serviços (item novo; contagem de fornecedores foi de 0 para 1), listas de 2.4 e 2.8, `/termos` e `/privacidade`.
+- Permissões por perfil: a Coordenadora abre Fornecedores e Serviços e recebe 404 em Clientes, Usuários, Perfis e Permissões.
+
+Defeitos achados e corrigidos na homologação (todos com teste novo ou ajustado):
+
+1. `settings()` do Firestore chamado duas vezes quando o Next carrega o módulo em mais de um pacote: derrubava a sessão. Agora é idempotente.
+2. Pessoa recém-convidada aparecia como "Já acessou": o Auth traz a hora de criação como último acesso. O login no site passou a gravar `ultimoAcessoEm` em `usuarios`, e o último acesso do Auth só conta quando é diferente da criação.
+3. A busca pelo CNPJ quebrava ao aproveitar os dados de outro papel: o `Timestamp` do Firestore não atravessa para o navegador. As datas viram texto na linha enviada à tela.
+
+Não homologado no navegador: digitar senha nos formulários de login e de criar senha (regra do Adriano: Claude não digita senha; os mesmos caminhos foram cobertos pela API). Falta repetir tudo no projeto `orizon-homolog` quando a credencial chegar.
+
 ### Decisões tomadas durante a execução
 
 - 28/11/2026. Ids novos continuam UUID (`crypto.randomUUID()`), inclusive o `uid` dos usuários criados pelo painel: as rotas `/m/<codigo>/<id>` e os links já existentes não mudam.

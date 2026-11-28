@@ -24,6 +24,7 @@ export async function POST(req: Request) {
     if (!ator) return NextResponse.json({ erro: "Usuario inativo" }, { status: 403 });
 
     const valor = await auth.createSessionCookie(corpo.idToken, { expiresIn: VALIDADE_MS });
+    await adminDb().collection("usuarios").doc(d.uid).update({ ultimoAcessoEm: new Date() });
     (await cookies()).set(COOKIE_SESSAO, valor, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

@@ -46,6 +46,8 @@ export type DocUsuario = {
   subtipoId: string | null;
   fichaAtleta?: DocFicha | null;
   conviteEnviadoEm?: Date | null;
+  /** Último login no site, gravado por /api/sessao. */
+  ultimoAcessoEm?: Date | null;
   criadoEm: Date;
   atualizadoEm: Date;
   excluidoEm?: Date | null;
@@ -213,16 +215,30 @@ export async function carregarUsuario(db: Firestore, ator: Ator | null, id: stri
 export type Acesso = "acessou" | "convite_enviado" | "sem_convite" | "desconhecido";
 export type SituacaoAcesso = { acesso: Acesso; quando: string | null; naoEntregue?: string | null };
 
+/**
+ * Último acesso de verdade. O registro próprio (`ultimoAcessoEm`, gravado a cada login no site) vale primeiro.
+ * O do Firebase Auth só conta quando é diferente da criação da conta: o Auth (e o emulador) pode trazer a
+ * hora de criação como último acesso, e aí uma pessoa recém-convidada aparecia como "Já acessou".
+ */
+export function ultimoAcesso(metadata: { lastSignInTime?: string | null; creationTime?: string | null }, doc?: Pick<DocUsuario, "ultimoAcessoEm"> | null): string | null {
+  const proprio = dataIsoCompleta(doc?.ultimoAcessoEm);
+  if (proprio) return proprio;
+  const login = metadata.lastSignInTime ? new Date(metadata.lastSignInTime).getTime() : 0;
+  const criacao = metadata.creationTime ? new Date(metadata.creationTime).getTime() : 0;
+  return login && Math.abs(login - criacao) > 5000 ? new Date(login).toISOString() : null;
+}
+
 /** Situação de acesso para a ficha: já acessou, convite enviado ou sem convite; e se o último convite voltou. */
 export async function situacaoAcesso(db: Firestore, auth: Auth, id: string): Promise<SituacaoAcesso> {
-  let ultimoLogin: string | null = null;
+  let metadata: { lastSignInTime?: string | null; creationTime?: string | null };
   try {
-    ultimoLogin = (await auth.getUser(id)).metadata.lastSignInTime ?? null;
+    metadata = (await auth.getUser(id)).metadata;
   } catch {
     return { acesso: "desconhecido", quando: null };
   }
-  if (ultimoLogin) return { acesso: "acessou", quando: new Date(ultimoLogin).toISOString() };
   const u = (await db.collection("usuarios").doc(id).get()).data() as DocUsuario | undefined;
+  const acessou = ultimoAcesso(metadata, u);
+  if (acessou) return { acesso: "acessou", quando: acessou };
   const enviado = u?.conviteEnviadoEm;
   if (!enviado) return { acesso: "sem_convite", quando: null };
   const email = await ultimoEmail(db, id, "convite");
@@ -251,11 +267,11 @@ export async function reenviarConvite(deps: DepsUsuarios, ator: Ator | null, id:
   exigir(ator, "cadastros.usuarios", "editar", "Você não tem permissão para reenviar convites.");
   const { db, auth } = deps;
   let email: string | undefined;
-  let ultimoLogin: string | undefined;
+  let ultimoLogin: string | null;
   try {
     const u = await auth.getUser(id);
     email = u.email;
-    ultimoLogin = u.metadata.lastSignInTime;
+    ultimoLogin = ultimoAcesso(u.metadata, (await db.collection("usuarios").doc(id).get()).data() as DocUsuario | undefined);
   } catch {
     throw new ErroRegra("Usuário não encontrado.");
   }

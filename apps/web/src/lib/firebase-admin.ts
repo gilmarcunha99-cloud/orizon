@@ -18,9 +18,17 @@ function limpar(s: string) {
   return (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s).trim();
 }
 
-/** true quando existe credencial configurada (não abre nem valida o conteúdo). */
+/**
+ * Emuladores locais do Firebase (Auth e Firestore): desenvolvimento e homologação na máquina, sem
+ * credencial e sem tocar em projeto real. Só vale fora de produção e com as duas variáveis de emulador.
+ */
+export function usandoEmulador(): boolean {
+  return process.env.NODE_ENV !== "production" && Boolean(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST);
+}
+
+/** true quando existe credencial configurada (não abre nem valida o conteúdo) ou os emuladores estão ligados. */
 export function firebaseAdminConfigurado(): boolean {
-  return Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_KEY?.trim()) || existsSync(join(process.cwd(), ARQUIVO));
+  return usandoEmulador() || Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_KEY?.trim()) || existsSync(join(process.cwd(), ARQUIVO));
 }
 
 function credencial() {
@@ -44,7 +52,10 @@ let app: App | undefined;
 let db: Firestore | undefined;
 
 function adminApp(): App {
-  if (!app) app = getApps().length ? getApp() : initializeApp({ credential: credencial() });
+  if (!app) {
+    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-orizon";
+    app = getApps().length ? getApp() : initializeApp(usandoEmulador() ? { projectId } : { credential: credencial() });
+  }
   return app;
 }
 
@@ -55,8 +66,14 @@ export function adminAuth(): Auth {
 export function adminDb(): Firestore {
   if (!db) {
     db = getFirestore(adminApp());
-    // Campo opcional não informado vira ausente, em vez de travar a gravação.
-    db.settings({ ignoreUndefinedProperties: true });
+    // Campo opcional não informado vira ausente, em vez de travar a gravação. O Next carrega este módulo
+    // em mais de um pacote (páginas, rotas, actions) sobre o mesmo app do Admin SDK, e o Firestore só aceita
+    // settings() uma vez: quem chega depois encontra a configuração já aplicada.
+    try {
+      db.settings({ ignoreUndefinedProperties: true });
+    } catch {
+      // já configurado por outro pacote
+    }
   }
   return db;
 }

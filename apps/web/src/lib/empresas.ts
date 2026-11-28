@@ -44,8 +44,18 @@ const paraSnake = (k: string) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}
 /** Documento do Firestore no formato das telas (snake_case, como as linhas do Postgres). */
 export function docParaLinha(id: string, d: DocEmpresa): Record<string, unknown> {
   const linha: Record<string, unknown> = { id };
-  for (const [k, v] of Object.entries(d)) linha[paraSnake(k)] = v;
+  for (const [k, v] of Object.entries(d)) linha[paraSnake(k)] = paraTela(v);
   return linha;
+}
+
+/**
+ * Datas viram texto ISO: o Timestamp do Firestore é uma classe e não atravessa a fronteira servidor/navegador
+ * do Next (a busca pelo CNPJ quebrava ao aproveitar os dados de outro papel).
+ */
+function paraTela(v: unknown): unknown {
+  if (v instanceof Date) return v.toISOString();
+  if (v && typeof v === "object" && typeof (v as { toDate?: unknown }).toDate === "function") return (v as { toDate: () => Date }).toDate().toISOString();
+  return v;
 }
 
 // ---------------------------------------------------------------- padronização e validação

@@ -170,7 +170,7 @@ await caso("convite que voltou (bounce no webhook) aparece na ficha; quem já en
     corpo: JSON.stringify({ msgid: filaId, status: 0, email_de: "orizon@laks.net.br", mensagem: "550 caixa inexistente" }),
   });
   assert.equal((await U.situacaoAcesso(d.db, d.auth, r.id)).naoEntregue, "550 caixa inexistente");
-  d.auth.usuarios.get(r.id).metadata.lastSignInTime = new Date().toUTCString();
+  d.auth.usuarios.get(r.id).metadata.lastSignInTime = new Date(Date.now() + 60000).toUTCString();
   assert.equal((await U.situacaoAcesso(d.db, d.auth, r.id)).acesso, "acessou");
   await rejeita(U.reenviarConvite(d, gestor, r.id), 'Essa pessoa já criou a senha e acessou o sistema. Se esqueceu a senha, ela usa "Esqueci minha senha".');
 });

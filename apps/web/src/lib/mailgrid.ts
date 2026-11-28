@@ -3,6 +3,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 import type { Correio } from "./correio.ts";
 import type { Mensagem } from "./emails.ts";
 import { extrairIdDaFila } from "./fila.ts";
+import { usandoEmulador } from "./firebase-admin.ts";
 
 /**
  * Transporte SMTP do Mailgrid (conta da Laks), por Nodemailer. Mesmo desenho do Vinco, sem os pools
@@ -36,6 +37,12 @@ function smtp(): Transporter {
 /** Correio de verdade. Lança erro se o Mailgrid não estiver configurado ou recusar a mensagem. */
 export const correioMailgrid: Correio = {
   async enviar(m: Mensagem) {
+    // Com os emuladores (desenvolvimento local) nenhum e-mail real sai, mesmo com o Mailgrid configurado:
+    // a mensagem vai para o terminal do servidor. Regra da raiz: nunca disparar mensagem real em teste.
+    if (usandoEmulador()) {
+      console.log(`[correio local] para ${m.para} | ${m.assunto}\n${m.texto}`);
+      return { filaId: `local-${Date.now()}`, resposta: null };
+    }
     if (!mailgridConfigurado()) throw new Error("Mailgrid não configurado (MAILGRID_USER, MAILGRID_PASS, MAILGRID_FROM).");
     const info = await smtp().sendMail({
       from: `"${NOME_REMETENTE}" <${REMETENTE}>`,

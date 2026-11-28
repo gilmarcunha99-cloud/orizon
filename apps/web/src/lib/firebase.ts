@@ -1,7 +1,7 @@
 "use client";
 
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import { getAuth, inMemoryPersistence, setPersistence, type Auth } from "firebase/auth";
+import { connectAuthEmulator, getAuth, inMemoryPersistence, setPersistence, type Auth } from "firebase/auth";
 import { firebaseWeb } from "./env";
 
 /**
@@ -14,6 +14,9 @@ export function authWeb(): Auth {
   if (!auth) {
     const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseWeb);
     auth = getAuth(app);
+    // Emulador local do Auth (só em desenvolvimento, quando a variável pública existe).
+    const emulador = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST;
+    if (emulador && process.env.NODE_ENV !== "production") connectAuthEmulator(auth, `http://${emulador}`, { disableWarnings: true });
     void setPersistence(auth, inMemoryPersistence);
   }
   return auth;
