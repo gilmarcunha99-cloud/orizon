@@ -1,10 +1,66 @@
 rules_version = '2';
 
-// Regras definitivas na tarefa 1.13 da migração. Até lá: tudo negado ao cliente.
-// O site acessa o Firestore só pelo Admin SDK no servidor, que ignora estas regras.
+// Regras do Firestore do Orizon Pass (tarefa 1.13 da migração, 28/11/2026).
+//
+// O site acessa o banco só pelo Admin SDK no servidor, que ignora estas regras: lá quem confere
+// permissão é src/lib/acesso.ts. Estas regras valem para o app Flutter, que lê e grava pouco:
+// a pessoa lê e corrige o próprio cadastro (sem mexer nos campos de controle), lê perfis, sub-tipos
+// e termos, e grava o próprio aceite dos termos. Tudo o mais é negado.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
+
+    function logado() {
+      return request.auth != null;
+    }
+
+    function eu(uid) {
+      return logado() && request.auth.uid == uid;
+    }
+
+    // Campos que só o servidor muda (gestão de usuários em 2.1).
+    function camposDeControle() {
+      return ['email', 'ativo', 'excluidoEm', 'perfil', 'subtipoId', 'cpf', 'conviteEnviadoEm', 'criadoEm'];
+    }
+
+    match /usuarios/{uid} {
+      allow read: if eu(uid);
+      allow update: if eu(uid)
+        && resource.data.get('ativo', true) == true
+        && resource.data.get('excluidoEm', null) == null
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(camposDeControle());
+      // Criar e apagar é só pelo servidor (convite, importação e autocadastro conferem CPF e celular únicos).
+      allow create, delete: if false;
+
+      match /consentimentos/{termoVersaoId} {
+        allow read: if eu(uid);
+        allow create: if eu(uid)
+          && exists(/databases/$(database)/documents/termosVersao/$(termoVersaoId))
+          && request.resource.data.keys().hasOnly(['aceitoEm', 'origem'])
+          && request.resource.data.origem in ['web', 'app']
+          && request.resource.data.aceitoEm == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /perfis/{codigo} {
+      allow read: if logado();
+      allow write: if false;
+    }
+
+    match /subtipos/{id} {
+      allow read: if logado();
+      allow write: if false;
+    }
+
+    // Termos de uso e política de privacidade: leitura aberta, como antes (inclusive sem login).
+    match /termosVersao/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // unicos, empresas, itens, eventos (e subcoleções), logAuditoria, codigosAcesso, emailsEnviados:
+    // só o servidor. Na fase 1 o app não lê eventos.
+    match /{documento=**} {
       allow read, write: if false;
     }
   }
