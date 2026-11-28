@@ -4,6 +4,8 @@ import { ErroRegra, exigirAdmin, type Ator } from "./acesso.ts";
 import { registrarLog } from "./auditoria.ts";
 import { ACOES, FUNCIONALIDADES, MODULOS, ehPlataforma } from "./funcionalidades.ts";
 import { chaveUnica, donoDe, normalizarNome, trocarUnico } from "./unicos.ts";
+import { idOpcional, lista, marca, texto, validarEntrada } from "./entrada.ts";
+import { z } from "zod";
 
 /**
  * Telas 1.3 Perfis, 1.4 Sub-Tipo e 1.5 Permissões (spec 03). Só o Admin grava.
@@ -113,6 +115,18 @@ export type DadosPerfil = {
   copiarDe?: string;
 };
 
+/** Entradas das telas 1.3, 1.4 e 1.5 (spec 03). */
+export const perfilSchema = z.object({
+  codigo: idOpcional(),
+  nome: texto(),
+  descricao: texto(),
+  participacao: z.enum(PARTICIPACOES, { error: "Escolha Permanente, Eventual ou Não se aplica." }),
+  ativo: marca(),
+  copiarDe: idOpcional(),
+});
+export const subtipoSchema = z.object({ id: idOpcional(), perfil: texto(), nome: texto(), ativo: marca() });
+export const permissoesSchema = z.object({ perfil: texto(), itens: lista() });
+
 /** Código interno de um perfil livre, a partir do nome (sem acento, minúsculo, com _). */
 export function codigoDoNome(nome: string): string {
   const base = nome
@@ -126,8 +140,9 @@ export function codigoDoNome(nome: string): string {
 }
 
 /** Cria ou edita um perfil. Devolve a mensagem de sucesso. */
-export async function salvarPerfil(db: Firestore, ator: Ator | null, d: DadosPerfil, agora = new Date()): Promise<string> {
+export async function salvarPerfil(db: Firestore, ator: Ator | null, bruto: DadosPerfil, agora = new Date()): Promise<string> {
   exigirAdmin(ator);
+  const d: DadosPerfil = validarEntrada(perfilSchema, bruto);
   const nome = d.nome.trim().replace(/\s+/g, " ");
   const descricao = d.descricao.trim();
   if (nome.length < 2 || nome.length > 60) throw new ErroRegra("Informe um nome com 2 a 60 letras.");
@@ -211,8 +226,9 @@ export async function excluirPerfil(db: Firestore, ator: Ator | null, codigo: st
 
 export type DadosSubtipo = { id?: string; perfil: string; nome: string; ativo: boolean };
 
-export async function salvarSubtipo(db: Firestore, ator: Ator | null, d: DadosSubtipo, agora = new Date()): Promise<string> {
+export async function salvarSubtipo(db: Firestore, ator: Ator | null, bruto: DadosSubtipo, agora = new Date()): Promise<string> {
   exigirAdmin(ator);
+  const d: DadosSubtipo = validarEntrada(subtipoSchema, bruto);
   const nome = d.nome.trim().replace(/\s+/g, " ");
   if (!d.perfil) throw new ErroRegra("Escolha o perfil. Não existe sub-tipo sem perfil.");
   if (nome.length < 2 || nome.length > 60) throw new ErroRegra("Informe um nome com 2 a 60 letras.");
@@ -258,8 +274,9 @@ export async function salvarSubtipo(db: Firestore, ator: Ator | null, d: DadosSu
 // ---------------------------------------------------------------- 1.5 Permissões
 
 /** Grava a matriz de um perfil de uma vez (tudo ou nada). Plataforma nunca entra: é só do Admin. */
-export async function salvarPermissoes(db: Firestore, ator: Ator | null, perfil: string, itens: string[], agora = new Date()): Promise<string> {
+export async function salvarPermissoes(db: Firestore, ator: Ator | null, perfilBruto: string, itensBrutos: string[], agora = new Date()): Promise<string> {
   exigirAdmin(ator, "Somente o Admin altera permissões.");
+  const { perfil, itens } = validarEntrada(permissoesSchema, { perfil: perfilBruto, itens: itensBrutos });
   if (!perfil || perfil === "admin") throw new ErroRegra("Escolha um perfil.");
   const validos = new Set(FUNCIONALIDADES.filter((f) => !ehPlataforma(f.codigo)).map((f) => f.codigo));
   const permissoes: Record<string, string[]> = {};

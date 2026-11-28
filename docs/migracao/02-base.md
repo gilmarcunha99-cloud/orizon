@@ -35,3 +35,4 @@ Mudança visual (cor, espaçamento, componente) além do que o Tailwind obrigar 
 | Tarefa | Data | Situação |
 |---|---|---|
 | 2.1 | 28/11/2026 | Pronta, na branch `migracao/stack`: `engines.node` 22.x, `@types/node` ^22; `serverExternalPackages: ["firebase-admin"]` no `next.config.ts` (risco listado acima, resolvido antes do Next 16). |
+| 2.3 | 28/11/2026 | Pronta. Zod 4 (`lib/entrada.ts`): toda entrada das server actions passa por um schema (`usuarioSchema`, `clienteSchema`, `fornecedorSchema`, `patrocinadorSchema`, `itemSchema`, `perfilSchema`, `subtipoSchema`, `permissoesSchema`) com as regras dos specs via `superRefine`; formato errado sai como "Dados inválidos. Recarregue a página e tente de novo." (nunca a mensagem do Zod em inglês) e campos a mais são descartados. Os schemas ficam em `src/lib/*.ts`, ao lado da regra de cada tela, e não nos `*Regras.ts` como o plano previa: a validação mudou para lá na fase 1. `scripts/testar-entradas.mjs` (4 casos). |

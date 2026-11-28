@@ -8,6 +8,8 @@ import { ErroRegra, exigir, pode, type Ator } from "./acesso.ts";
 import { registrarLog } from "./auditoria.ts";
 import { chaveUnica, donoDe, trocarUnico } from "./unicos.ts";
 import { celularOk, EMAIL_RE } from "./validation.ts";
+import { comRegra, idOpcional, lista, marca, texto, validarEntrada } from "./entrada.ts";
+import { z } from "zod";
 
 /**
  * Cadastro único de empresas (telas 2.2 Clientes, 2.3 Fornecedores, 2.4 Patrocinadores; specs 05, 06, 08).
@@ -286,28 +288,76 @@ export { eventosDoCliente } from "./eventos.ts";
 
 // ---------------------------------------------------------------- por tela
 
+const empresaBase = {
+  id: idOpcional(),
+  tipo_pessoa: z.enum(["pj", "pf"], { error: "Escolha o tipo de pessoa." }),
+  documento: texto(),
+  razao_social: texto(),
+  nome: texto(),
+  inscricao_estadual: texto(),
+  ativo: marca(),
+  contato_nome: texto(),
+  contato_cargo: texto(),
+  email: texto(),
+  celular: texto(),
+  telefone: texto(),
+  cep: texto(),
+  logradouro: texto(),
+  numero: texto(),
+  complemento: texto(),
+  bairro: texto(),
+  cidade: texto(),
+  uf: texto(),
+  observacoes: texto(),
+};
+
+/** Entradas das telas 2.2, 2.3 e 2.4 (formato e regras dos specs 05, 06 e 08). Campos a mais são descartados. */
+export const clienteSchema = comRegra(z.object({ ...empresaBase, email_financeiro: texto() }), validarCliente);
+export const fornecedorSchema = comRegra(
+  z.object({
+    ...empresaBase,
+    categorias: lista(),
+    descricao_servicos: texto(),
+    site: texto(),
+    meios_pagamento: lista(),
+    pix_tipo: texto(),
+    pix_chave: texto(),
+    banco: texto(),
+    agencia: texto(),
+    conta: texto(),
+    conta_tipo: texto(),
+    titular_nome: texto(),
+  }),
+  validarFornecedor,
+);
+export const patrocinadorSchema = comRegra(
+  z.object({ ...empresaBase, participacao: lista(), ramo: texto(), descricao_comercial: texto(), site: texto(), email_financeiro: texto() }),
+  validarPatrocinador,
+);
+
 const ID_ITEM = /^[A-Za-z0-9_-]{6,128}$/;
 
-function conferir(ator: Ator | null, papel: Papel, novo: boolean, erro: string | null): asserts ator is Ator {
+function conferir(ator: Ator | null, papel: Papel, bruto: unknown): asserts ator is Ator {
+  const novo = !(bruto as { id?: unknown } | null)?.id;
   exigir(ator, FUNC_PAPEL[papel], novo ? "criar" : "editar", `Você não tem permissão para salvar ${PLURAL[papel]}.`);
-  if (erro) throw new ErroRegra(erro);
 }
 
 /** 2.2 Clientes. Devolve o id. */
-export async function salvarCliente(db: Firestore, ator: Ator | null, d: DadosCliente, agora = new Date()) {
-  conferir(ator, "cliente", !d.id, validarCliente(d));
-  return salvarEmpresa(db, ator, "cliente", d, undefined, agora);
+export async function salvarCliente(db: Firestore, ator: Ator | null, bruto: DadosCliente, agora = new Date()) {
+  conferir(ator, "cliente", bruto);
+  return salvarEmpresa(db, ator, "cliente", validarEntrada(clienteSchema, bruto), undefined, agora);
 }
 
 /** 2.3 Fornecedores, com os itens do catálogo que oferece (só os das categorias marcadas ficam). */
-export async function salvarFornecedor(db: Firestore, ator: Ator | null, d: DadosFornecedor, itens: string[], agora = new Date()) {
-  conferir(ator, "fornecedor", !d.id, validarFornecedor(d));
+export async function salvarFornecedor(db: Firestore, ator: Ator | null, bruto: DadosFornecedor, itens: string[], agora = new Date()) {
+  conferir(ator, "fornecedor", bruto);
+  const d = validarEntrada(fornecedorSchema, bruto);
   if (!Array.isArray(itens) || itens.some((i) => typeof i !== "string" || !ID_ITEM.test(i))) throw new ErroRegra("Lista de itens inválida.");
   return salvarEmpresa(db, ator, "fornecedor", d, itens, agora);
 }
 
 /** 2.4 Patrocinadores. */
-export async function salvarPatrocinador(db: Firestore, ator: Ator | null, d: DadosPatrocinador, agora = new Date()) {
-  conferir(ator, "patrocinador", !d.id, validarPatrocinador(d));
-  return salvarEmpresa(db, ator, "patrocinador", d, undefined, agora);
+export async function salvarPatrocinador(db: Firestore, ator: Ator | null, bruto: DadosPatrocinador, agora = new Date()) {
+  conferir(ator, "patrocinador", bruto);
+  return salvarEmpresa(db, ator, "patrocinador", validarEntrada(patrocinadorSchema, bruto), undefined, agora);
 }

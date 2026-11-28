@@ -10,6 +10,8 @@ import { emailConvite } from "./emails.ts";
 import { inscricoesDaPessoa, type Inscricao } from "./eventos.ts";
 import { chaveUnica, donoDe, trocarUnico } from "./unicos.ts";
 import { celularOk, EMAIL_RE, nascimentoOk } from "./validation.ts";
+import { comRegra, idOpcional, marca, texto, validarEntrada } from "./entrada.ts";
+import { z } from "zod";
 
 /**
  * Tela 2.1 Usuários (spec 04). Substitui usuario + usuario_perfil + ficha_atleta, a função
@@ -112,6 +114,38 @@ function docParaFicha(f: DocFicha): FichaAtleta {
     responsavel_celular: f.responsavelCelular ?? "",
   };
 }
+
+const fichaSchema = z.object({
+  cidade: texto(),
+  uf: texto(),
+  camiseta: texto(),
+  grupo: texto(),
+  emergencia_nome: texto(),
+  emergencia_celular: texto(),
+  tipo_sanguineo: texto(),
+  saude_obs: texto(),
+  responsavel_nome: texto(),
+  responsavel_cpf: texto(),
+  responsavel_celular: texto(),
+});
+
+/** Entrada da tela 2.1 (formato e regras do spec 04). */
+export const usuarioSchema = comRegra(
+  z.object({
+    id: idOpcional(),
+    nome: texto(),
+    email: texto(),
+    cpf: texto(),
+    celular: texto(),
+    data_nascimento: texto(),
+    genero: texto(),
+    ativo: marca(),
+    perfil: texto(),
+    subtipo_id: texto(),
+    ficha: fichaSchema.nullable(),
+  }),
+  validarUsuario,
+);
 
 // ---------------------------------------------------------------- leituras
 
@@ -240,12 +274,11 @@ export type ResultadoUsuario = { mensagem: string; id: string; convite?: "enviad
  * Cria (com convite por e-mail) ou edita uma pessoa. A gravação, a unicidade de CPF, celular e e-mail
  * e o log vão numa transação só. Na criação, a conta do Auth nasce antes; se a transação falhar, ela é apagada.
  */
-export async function salvarUsuario(deps: DepsUsuarios, ator: Ator | null, d: DadosUsuario): Promise<ResultadoUsuario> {
+export async function salvarUsuario(deps: DepsUsuarios, ator: Ator | null, bruto: DadosUsuario): Promise<ResultadoUsuario> {
   const { db, auth, agora = new Date() } = deps;
-  const novo = !d.id;
+  const novo = !(bruto as { id?: unknown } | null)?.id;
   exigir(ator, "cadastros.usuarios", novo ? "criar" : "editar", novo ? "Você não tem permissão para cadastrar usuários." : "Você não tem permissão para salvar usuários.");
-  const erro = validarUsuario(d);
-  if (erro) throw new ErroRegra(erro);
+  const d: DadosUsuario = validarEntrada(usuarioSchema, bruto);
 
   const email = d.email.trim().toLowerCase();
   const nome = maiusc(d.nome);

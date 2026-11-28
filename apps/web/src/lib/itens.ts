@@ -5,6 +5,8 @@ import { CATEGORIAS } from "../app/(painel)/cadastros/fornecedorRegras.ts";
 import { ErroRegra, exigir, pode, SemPermissao, type Ator } from "./acesso.ts";
 import { registrarLog } from "./auditoria.ts";
 import { donoDe, normalizarNome, trocarUnico } from "./unicos.ts";
+import { comRegra, idOpcional, marca, texto, validarEntrada } from "./entrada.ts";
+import { z } from "zod";
 
 /**
  * Catálogo de itens: 2.6 Serviços, 2.7 Mercadorias e 2.8 Equipamentos (spec 07), e a lista de itens na ficha
@@ -89,12 +91,34 @@ export function validarItem(d: DadosItem): string | null {
   return null;
 }
 
+/** Entrada das telas 2.6 a 2.8 e do item novo na ficha do fornecedor (spec 07). */
+export const itemSchema = comRegra(
+  z.object({
+    id: idOpcional(),
+    tipo: z.enum(["servico", "mercadoria", "equipamento"], { error: "Escolha o tipo do item." }),
+    nome: texto(),
+    categoria: texto(),
+    unidade: texto(),
+    descricao: texto(),
+    ativo: marca(),
+    proprio: marca(),
+    alugado: marca(),
+    qtd_propria: texto(),
+    estado: texto(),
+    patrimonio: texto(),
+    local_guarda: texto(),
+  }),
+  validarItem,
+);
+
 /**
  * Cria ou edita um item. Quem cadastra fornecedores também pode criar um item novo direto da ficha do
  * fornecedor ("Item que não está no catálogo"). Devolve o id e a mensagem da tela.
  */
-export async function salvarItem(db: Firestore, ator: Ator | null, entrada: DadosItem, agora = new Date()): Promise<{ id: string; mensagem: string }> {
+export async function salvarItem(db: Firestore, ator: Ator | null, bruto: DadosItem, agora = new Date()): Promise<{ id: string; mensagem: string }> {
   if (!ator) throw new SemPermissao("Você não tem permissão para salvar este item.");
+  // Formato primeiro; a regra completa roda de novo depois que o tipo gravado é conhecido.
+  const entrada: DadosItem = validarEntrada(itemSchema, bruto);
   let tipo = entrada.tipo;
   if (entrada.id) {
     const s = await db.collection("itens").doc(entrada.id).get();
