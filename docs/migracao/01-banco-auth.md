@@ -56,10 +56,12 @@ Branch `migracao/stack`, um commit local por tarefa. "Conexão real pendente" = 
 |---|---|---|
 | 1.1 | 28/11/2026 | Pronta. `firebase-admin`, `firebase` e `nodemailer` instalados; `lib/firebase-admin.ts` (preguiçoso, `ignoreUndefinedProperties`), `lib/firebase.ts` (SDK web só para o login, sem persistência no navegador), `lib/env.ts`, `firebase.json`, `.firebaserc` (aliases `homolog` e `prod`, sem default), regras negando tudo, `scripts/conferir-firebase.mjs`, Firestore e Auth falsos em `scripts/apoio/`. Conexão real pendente: aguarda `service-account.json` e as variáveis `NEXT_PUBLIC_FIREBASE_*`. |
 | 1.2 | 28/11/2026 | Pronta. `lib/funcionalidades.ts` (27 funcionalidades, numeração do menu), `lib/semente.ts` (10 perfis com permissões iniciais, 6 sub-tipos, termos 1.0; idempotente), `lib/unicos.ts`, `scripts/semear.mjs -P homolog` (recusa se a credencial for de outro projeto), `scripts/testar-funcionalidades.mjs` (5 casos). Conexão real pendente: rodar `semear` em homologação. |
+| 1.3 | 28/11/2026 | Pronta. `lib/acesso.ts` (ator com as permissões do perfil carregadas uma vez por requisição, `pode`, `ehAdmin`, `exigir`, `montarMenu`), `lib/auditoria.ts` (log na mesma transação), `lib/sessao.ts` (`usuarioAtual` lendo o cookie `__session`), `lib/painel.ts` reescrito sobre ela; `scripts/testar-acesso.mjs` (8 casos). |
 
 ### Decisões tomadas durante a execução
 
 - 28/11/2026. Ids novos continuam UUID (`crypto.randomUUID()`), inclusive o `uid` dos usuários criados pelo painel: as rotas `/m/<codigo>/<id>` e os links já existentes não mudam.
 - 28/11/2026. `empresas` usa id próprio (UUID) e a unicidade do CNPJ/CPF fica em `unicos/documento_<número>`, em vez de usar o documento como id: o documento pode ser corrigido na ficha, e id não muda.
 - 28/11/2026. Sub-tipos semeados têm id legível (`coordenador-operacoes`) para a semente ser idempotente; os criados pelo Admin usam UUID.
+- 28/11/2026. Usuário inativo ou excluído não abre o painel (o Supabase deixava entrar e mostrava o menu do perfil). Perfil inativo mantém o nome, mas não libera nenhuma funcionalidade.
 - 28/11/2026. As regras de negócio ficam em `src/lib/*.ts` recebendo o banco, o Auth e o correio como parâmetro, e importando outros módulos com extensão `.ts` (`allowImportingTsExtensions`). Assim os testes rodam no Node, sem rede, com os falsos de `scripts/apoio/`.
