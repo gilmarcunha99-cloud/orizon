@@ -38,9 +38,10 @@ faz parte desta tela (27/11). Cota, valor e contrapartidas de cada evento ficam 
 | E-mail do financeiro errado | E-mail do financeiro inválido. |
 
 ## Banco
-- Tabela `empresa` (papel `patrocinador`), campos `participacao[]`, `ramo`, `descricao_comercial`.
-- Gravação por `salvar_patrocinador(id, dados)`, que confere os campos e usa `salvar_empresa('patrocinador', ...)`.
-- Leitura (RLS) pela permissão `cadastros.patrocinadores`. Auditoria `patrocinador.criar` / `patrocinador.editar`.
+- Coleção `empresas/{id}` (Firestore, migração de stack de 28/11/2026): `tipos[]` (papéis) e `tiposInativos[]` (situação por papel). Uma empresa por CNPJ/CPF, garantido por `unicos/documento_*`; o mesmo documento em outro papel soma o papel à mesma empresa.
+- Cada tela grava só os seus campos; a padronização (caixa alta, e-mail minúsculo, só dígitos) é feita no servidor.
+- Regras em `apps/web/src/lib/empresas.ts`, testadas em `scripts/testar-empresas.mjs`. Toda gravação vai para `logAuditoria`.
+- Campos próprios: `participacao[]`, `ramo`, `descricaoComercial`. Auditoria `patrocinador.criar` / `patrocinador.editar`.
 - Código: `apps/web/src/app/(painel)/cadastros/` (`PatrocinadoresTela.tsx`, `PatrocinadorForm.tsx`, `patrocinadorRegras.ts`).
 
 ## Decisões do Gilmar (28/11/2026)
