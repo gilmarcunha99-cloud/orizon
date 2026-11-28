@@ -19,8 +19,8 @@
 | Mobile | Flutter 3.50 (Dart ^3.14), `firebase_core`, `firebase_auth`, `cloud_firestore`, opções por `--dart-define`; flavors `homolog` e `prod` |
 | Testes | `npm test` roda 12 scripts `scripts/testar-*.mjs` com Firestore, Auth e correio falsos (`scripts/apoio/`); `npm run test:regras` testa `firestore.rules` no emulador; app: `flutter test` |
 | Lint e tipos | ESLint 9 flat nativo (`defineConfig`), `tsc --noEmit` |
-| Deploy | Até a fase 3: Vercel (precisa das variáveis do Firebase). Alvo: Docker no host da Laks, o mesmo do Vinco |
-| CI | `.github/workflows/ci.yml`: jobs `web`, `mobile` e os jobs antigos de banco, que saem na fase 3 |
+| Deploy | Imagem Docker multi-stage (`apps/web/Dockerfile`, `node:22-alpine`, `output: standalone`, contexto na raiz por causa de `packages/brand`) no host da Laks, o mesmo do Vinco; `git push` não publica |
+| CI | `.github/workflows/ci.yml`: job `web` (tsc, lint, testes, `npm audit --omit=dev --audit-level=high`, build com `NEXT_PUBLIC_*` fictícias) e job `mobile` (analyze, test) |
 | Segurança HTTP | `next.config.ts`: nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, HSTS; `poweredByHeader: false`; `serverExternalPackages: ["firebase-admin"]` |
 
 ### Variáveis de ambiente (só nomes)
@@ -127,9 +127,16 @@ Firebase sempre com alvo explícito (`-P homolog` ou `-P prod`). Antes de public
 App: `cd apps/mobile && flutter run --flavor homolog --dart-define-from-file=env/homolog.json`.
 Admin: `npm run criar-admin -- -P homolog email "Nome"`. Dados de referência: `npm run semear -- -P homolog`.
 
-## O que ainda muda (fases 2 e 3)
+## Publicação
 
-| Camada | Alvo | Tarefa |
-|---|---|---|
-| Deploy | Docker multi-stage no host da Laks; `vercel.json` sai | 3.1 a 3.6 |
-| CI | Um job web (tsc, lint, test, audit, build); jobs do banco antigo saem | 3.4 |
+```
+docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_APP_ENV=homolog --build-arg NEXT_PUBLIC_APP_URL=... \
+  --build-arg NEXT_PUBLIC_FIREBASE_API_KEY=... (demais NEXT_PUBLIC_FIREBASE_*) -t orizon-web .
+docker run -p 3000:3000 --env-file <variáveis de servidor> orizon-web
+```
+
+A configuração pública entra como `ARG` no build; segredos de servidor só na execução, pelo host. A imagem não leva `.env*`, `service-account*.json`, `docs/`, `supabase/` nem o app Flutter (`.dockerignore` na raiz). Dependências: `overrides` iguais aos do Vinco (`@grpc/grpc-js` e `uuid`) para a auditoria de produção ficar limpa.
+
+## O que ainda falta
+
+Só o que depende de conta ou de acesso: projeto Firebase real, host da Laks e domínios, desligar a Vercel e o corte (`docs/migracao/06-checklist-corte.md`).

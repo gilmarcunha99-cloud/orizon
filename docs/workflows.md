@@ -118,10 +118,12 @@ npm run test:regras                     regras testadas no emulador antes de pub
 ### 4.3 Deploy
 
 ```
-Branch migracao/stack → pull request em homolog
-  → CI: web (lint, typecheck, build, testes), mobile (analyze, test)
-Fase 3 da migração: imagem Docker no host da Laks (mesmo do Vinco), segredos de servidor só em runtime,
-  CI de um job; até lá a homologação na Vercel precisa das variáveis do Firebase para funcionar
+Branch → pull request em homolog
+  → CI: web (tsc, lint, testes, auditoria de produção, build), mobile (analyze, test)
+Merge em homolog → git push é só versionamento, nada é publicado
+Publicar: docker build -f apps/web/Dockerfile (contexto na raiz, NEXT_PUBLIC_* como build-arg)
+  → imagem sobe no host da Laks (o mesmo do Vinco) com os segredos de servidor só na execução
+Regras e índices do Firestore: firebase deploy --only firestore -P <alvo>, passo manual
 ```
 
 Checklist de corte em [migracao/06-checklist-corte.md](migracao/06-checklist-corte.md).

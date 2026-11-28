@@ -68,7 +68,7 @@ Base de testes `scripts/testar-*.mjs` criada antes de tudo, começando pelos `*R
 
 ## Domínio do produto
 
-- Site de homologação **no ar** em `orizon-git-homolog-zumar1.vercel.app` (Vercel, branch `homolog`). O domínio `homolog.orizonsportss.com.br` fica para depois. Produção: endereço a definir pela Laks.
+- Site: imagem Docker no host da Laks (o mesmo do Vinco), a partir da migração. Até o corte, a homologação antiga segue no endereço da Vercel do Gilmar. Domínios de homologação e produção: Adriano envia.
 - E-mail de acesso: Mailgrid da Laks, remetente `orizon@laks.net.br`, nome "Orizon Pass" (decisão de 28/11/2026). Antes da produção, trocar para o domínio da Orizon com SPF e DKIM.
 - App: bundle `br.com.orizon.pass` (produção) e `br.com.orizon.pass.hml` (homologação), flavors Flutter.
 - Marca: azul `#003E49` (Deep Horizon Blue), laranja `#E48519` (Energy Pulse Orange), fontes Poppins e Oswald. Fonte única em `packages/brand`.
