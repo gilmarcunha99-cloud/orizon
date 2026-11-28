@@ -47,3 +47,17 @@ Depois de 1.7 o Admin já entra; depois de 1.9 o painel já serve; o resto é te
 ## Fora desta fase
 
 Tailwind, Next 16, Zod nas actions antigas (fase 2); Dockerfile e CI (fase 3); páginas `/termos` e `/privacidade`; qualquer funcionalidade nova (congelamento).
+
+## Andamento
+
+Branch `migracao/stack`, um commit local por tarefa. "Conexão real pendente" = código e testes prontos com Firestore falso; falta rodar contra o projeto de homologação quando a credencial chegar.
+
+| Tarefa | Data | Situação |
+|---|---|---|
+| 1.1 | 28/11/2026 | Pronta. `firebase-admin`, `firebase` e `nodemailer` instalados; `lib/firebase-admin.ts` (preguiçoso, `ignoreUndefinedProperties`), `lib/firebase.ts` (SDK web só para o login, sem persistência no navegador), `lib/env.ts`, `firebase.json`, `.firebaserc` (aliases `homolog` e `prod`, sem default), regras negando tudo, `scripts/conferir-firebase.mjs`, Firestore e Auth falsos em `scripts/apoio/`. Conexão real pendente: aguarda `service-account.json` e as variáveis `NEXT_PUBLIC_FIREBASE_*`. |
+
+### Decisões tomadas durante a execução
+
+- 28/11/2026. Ids novos continuam UUID (`crypto.randomUUID()`), inclusive o `uid` dos usuários criados pelo painel: as rotas `/m/<codigo>/<id>` e os links já existentes não mudam.
+- 28/11/2026. `empresas` usa id próprio (UUID) e a unicidade do CNPJ/CPF fica em `unicos/documento_<número>`, em vez de usar o documento como id: o documento pode ser corrigido na ficha, e id não muda.
+- 28/11/2026. As regras de negócio ficam em `src/lib/*.ts` recebendo o banco, o Auth e o correio como parâmetro, e importando outros módulos com extensão `.ts` (`allowImportingTsExtensions`). Assim os testes rodam no Node, sem rede, com os falsos de `scripts/apoio/`.

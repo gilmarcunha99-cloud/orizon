@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "homolog": "orizon-homolog",
+    "prod": "orizon-prod"
+  }
+}
