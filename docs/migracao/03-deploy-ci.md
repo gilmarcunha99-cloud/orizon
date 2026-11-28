@@ -1,0 +1,30 @@
+# Fase 3 · Deploy e CI
+
+Tamanho: M, 12 a 24 h. Pré-requisito: fases 1 e 2 concluídas, host da Laks: decisão de Adriano em 28/11/2026, o Orizon fica no mesmo host do Vinco por enquanto; domínios de homologação e produção ainda a enviar.
+
+## Tarefas
+
+| # | Tarefa | Arquivos | Depende de | Tam. | Horas | Verificação |
+|---|---|---|---|---|---|---|
+| 3.1 | **`output: 'standalone'`** no `next.config.ts` e `.dockerignore` | `apps/web/next.config.ts`, `apps/web/.dockerignore` | fase 2 | P | 0,5 a 1 | `npm run build` gera `.next/standalone/server.js` |
+| 3.2 | **Dockerfile** multi-stage (deps, builder, runner) em `node:22-alpine`, igual ao do Vinco: `NEXT_PUBLIC_*` como `ARG` do build, segredos de servidor só em runtime, usuário `nextjs`, porta 3000 | `apps/web/Dockerfile` | 3.1 | P | 3 a 6 | `docker build` e `docker run` locais sobem o site; sem `service-account.json` dentro da imagem (`docker history` e `docker run ... ls`) |
+| 3.3 | **Host da Laks**: homologação no ar a partir da imagem, variáveis de servidor configuradas no host, domínio `homolog.orizonsportss.com.br` (ou o que Adriano definir) apontando para ele | fora do repositório | 3.2 | M | 4 a 8 | login em homologação pelo domínio novo; e-mail de convite sai |
+| 3.4 | **CI no modelo do Vinco**: job `web` com `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm audit --omit=dev --audit-level=high`, `npm run build` com `NEXT_PUBLIC_FIREBASE_*` fictícios; job `mobile` mantido; jobs `banco` e `publicar-banco-homolog` removidos; `concurrency` mantido | `.github/workflows/ci.yml` | fase 1 (sem Supabase) | P | 2 a 4 | CI verde num PR de teste; sem segredo do Supabase referenciado |
+| 3.5 | **Regras e índices do Firestore no deploy**: documentar `firebase deploy --only firestore:rules,firestore:indexes -P homolog` como passo manual com conferência prévia dos índices (o deploy apaga os que não estão no arquivo); sem job automático, como no Vinco | `docs/homologacao.md` | 1.13 | P | 1 a 2 | passo a passo testado uma vez |
+| 3.6 | **Desligar a Vercel**: remover `vercel.json`; Adriano ou Gilmar desconecta o projeto na Vercel; `README.md` e `docs/homologacao.md` reescritos: `git push` não publica | `apps/web/vercel.json`, `README.md`, `docs/homologacao.md` | 3.3 | P | 1 a 3 | repositório sem `vercel.json`; nenhuma menção a Vercel fora de `docs/analise-stack.md` e `docs/migracao/` |
+
+Total: 12 a 24 h.
+
+## Ordem sugerida
+
+3.4 pode ser feita assim que a fase 1 remover o Supabase (tarefa 1.15), porque o job `banco` deixa de fazer sentido. O resto: 3.1 → 3.2 → 3.3 → 3.5 → 3.6.
+
+## Riscos
+
+- **Build do Next precisa das `NEXT_PUBLIC_FIREBASE_*`.** Sem elas o SDK web estoura no pré-render das páginas públicas. No CI entram fictícias (o Vinco documenta isso no próprio `ci.yml`); no Dockerfile entram como `ARG`.
+- **Produção.** Esta fase publica homologação. A produção (`main`) só é publicada na liberação da Fase 1 do produto, com projeto Firebase próprio e host próprio; o Dockerfile é o mesmo.
+- **Mailgrid.** Conta da Laks (`cloud25.mailgrid.net.br`, remetente `orizon@laks.net.br`), decidido em 28/11/2026. O endpoint do webhook (`/api/webhooks/mailgrid`) precisa ser cadastrado no painel do Mailgrid com o token, por Adriano, quando o host estiver no ar.
+
+## Fora desta fase
+
+Monitoramento, backup do Firestore e domínio de produção: entram no planejamento da liberação da Fase 1 do produto, não da migração.
