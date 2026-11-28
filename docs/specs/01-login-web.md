@@ -37,8 +37,7 @@ As telas Entrar mantêm a frase dos Termos de uso e da Política de privacidade 
 
 ## E-mails
 Convite (código e botão "Criar minha senha"), redefinir senha e código de acesso. Modelos em `apps/web/src/lib/emails.ts`, com as cores de `packages/brand`.
-Saem pelo Mailgrid da Laks, remetente `orizon@laks.net.br` (decisão de Adriano, 28/11/2026). Cada envio fica registrado e o webhook do Mailgrid marca entregue ou não entregue.
+Saem pelo Mailgrid da Laks, remetente `orizon@laks.net.br`, também em produção (decisão de Adriano, 28/11/2026). Cada envio fica registrado e o webhook do Mailgrid marca entregue ou não entregue.
 
 ## Pendente
-- Remetente com o domínio da Orizon (`orizonsportss.com.br`) antes da produção: verificar SPF e DKIM no Mailgrid e trocar só `MAILGRID_FROM`.
 - Login do celular (aprovado em 20/11, artifact "Orizon Pass Mobile"): entrar com digital; e-mail não encontrado = autocadastro como Visitante.
