@@ -17,7 +17,7 @@
 | E-mail | Nodemailer + Mailgrid da Laks (`cloud25.mailgrid.net.br`, `orizon@laks.net.br`); envio registrado em `emailsEnviados`; webhook de entrega em `/api/webhooks/mailgrid` |
 | Arquivos, pagamentos, PDF | Nenhum uso ainda |
 | Mobile | Flutter 3.50 (Dart ^3.14), `firebase_core`, `firebase_auth`, `cloud_firestore`, opções por `--dart-define`; flavors `homolog` e `prod` |
-| Testes | `npm test` roda 12 scripts `scripts/testar-*.mjs` com Firestore, Auth e correio falsos (`scripts/apoio/`); `npm run test:regras` testa `firestore.rules` no emulador; app: `flutter test` |
+| Testes | `npm test` roda 12 scripts `scripts/testar-*.mjs` com Firestore, Auth e correio falsos (`scripts/apoio/`); `npm run test:regras` testa `firestore.rules` no emulador; `npm run test:telas` sobe o site contra os emuladores e homologa as telas por HTTP; app: `flutter test` |
 | Lint e tipos | ESLint 9 flat nativo (`defineConfig`), `tsc --noEmit` |
 | Deploy | Imagem Docker multi-stage (`apps/web/Dockerfile`, `node:22-alpine`, `output: standalone`, contexto na raiz por causa de `packages/brand`) no host da Laks, o mesmo do Vinco; `git push` não publica |
 | CI | `.github/workflows/ci.yml`: job `web` (tsc, lint, testes, `npm audit --omit=dev --audit-level=high`, build com `NEXT_PUBLIC_*` fictícias) e job `mobile` (analyze, test) |
@@ -77,7 +77,7 @@ Convenções: nomes em português sem acento (`carregarPainel`, `salvarUsuario`)
 ### Rotas e server actions
 
 Rotas públicas: `/entrar`, `/esqueci-senha`, `/criar-senha` (aceita `email` e `codigo`), `/termos`, `/privacidade`. `/primeiro-acesso` redireciona para `/entrar`.
-Rotas de API: `POST /api/sessao`, `POST /api/codigo`, `POST /api/codigo/conferir`, `POST /api/senha`, `POST /api/webhooks/mailgrid`.
+Rotas de API: `GET /api/saude`, `POST /api/sessao`, `POST /api/codigo`, `POST /api/codigo/conferir`, `POST /api/senha`, `POST /api/webhooks/mailgrid`.
 Rotas protegidas: `/inicio`, `/m/[codigo]`, `/m/[codigo]/[id]`.
 
 Telas construídas em `/m/[codigo]` (10): `cadastros.perfis`, `cadastros.subtipos`, `plataforma.permissoes`, `cadastros.usuarios`, `cadastros.clientes`, `cadastros.fornecedores`, `cadastros.patrocinadores`, `cadastros.servicos`, `cadastros.mercadorias`, `cadastros.equipamentos`.
@@ -119,6 +119,7 @@ npm install
 npm run dev
 npm test                        # 12 scripts com banco falso
 npm run test:regras             # regras do Firestore no emulador (Java)
+npm run test:telas              # site contra os emuladores: login, permissões, telas
 npm run lint && npm run typecheck && npm run build
 ```
 

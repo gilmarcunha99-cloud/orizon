@@ -63,6 +63,16 @@ Quando o site estiver no host, cadastre no painel do Mailgrid o endpoint `https:
 com o cabeçalho `Authorization: Bearer <MAILGRID_WEBHOOK_TOKEN>`. A conta atende vários sistemas: o site só aceita
 eventos do remetente `orizon@laks.net.br` e ignora os outros com 200.
 
+## 4.1 Construir e subir a imagem
+
+Numa máquina com Docker, em `apps/web`:
+
+```powershell
+npm run imagem -- homolog --env-file caminho\publico-homolog.env
+```
+
+O arquivo só precisa das `NEXT_PUBLIC_*` (configuração pública); qualquer outra variável nele é ignorada. O comando recusa se o projeto Firebase não for o do ambiente pedido. No fim ele mostra o `docker run`; os segredos de servidor entram ali, por um arquivo que só existe no host. Conferir depois: `/api/saude?completo=1` responde `ok` com `firebase: ok`.
+
 ## 5. Criar o Admin
 
 O Admin recebe o convite por e-mail (código de 6 dígitos e botão **Criar minha senha**) e cria a própria senha.
@@ -92,5 +102,6 @@ Para testar as telas na máquina, sem projeto real e sem enviar e-mail:
    `NEXT_PUBLIC_FIREBASE_API_KEY` qualquer.
 3. Com os emuladores ligados, nenhum e-mail real sai: o convite e os códigos aparecem no terminal do `next dev`.
 4. Regras do Firestore: `npm run test:regras` (sobe o emulador sozinho).
+5. Homologação automática das telas: `npm run test:telas` sobe os emuladores e o site e confere login, código, senha, permissões por perfil, as 10 telas, termos, saúde e webhook.
 
 O modo emulador só existe fora de produção e com as duas variáveis de emulador definidas.

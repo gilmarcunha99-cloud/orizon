@@ -33,6 +33,11 @@ Marcar cada item com a data. A migração termina quando todos estiverem marcado
 - [ ] `README.md`, `docs/homologacao.md`, `docs/spec.md` (só stack nova), `docs/specs/*` (seção Banco), `docs/workflows.md`, `CLAUDE.md` reescritos; `docs/analise-stack.md` e `docs/migracao/` ganham uma nota de encerramento com a data.
 - [ ] `~/.claude/skills/comparar-stack/` não precisa mudar (o Orizon passa a ser Igual na maioria das camadas; rodar a skill de novo como conferência final e guardar o relatório em `docs/analise-stack.md`).
 
+## Antes da produção
+
+- [ ] **[Adriano]** Backup do Firestore ligado no projeto `orizon-prod` (console do Firebase).
+- [ ] Conferir como o Vinco roda no host (Docker puro ou painel, qual proxy) e registrar em [03-deploy-ci.md](03-deploy-ci.md).
+
 ## Decisões pendentes de Adriano
 
 Tomadas em 28/11/2026: código de 6 dígitos no login; `fornecedoresQtd` desnormalizado em `itens`; docs e testes ficam sem commit por enquanto (ninguém mais mexe na pasta); a cadência de PR durante a migração ainda está em aberto.

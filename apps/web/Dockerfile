@@ -49,4 +49,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./.next/static
 USER nextjs
 EXPOSE 3000
+# O host (Docker puro ou painel) usa isto para saber se o site subiu.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/saude > /dev/null || exit 1
 CMD ["node", "server.js"]

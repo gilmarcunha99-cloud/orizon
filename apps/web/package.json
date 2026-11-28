@@ -12,7 +12,9 @@
     "test": "node scripts/testar-tudo.mjs",
     "test:regras": "firebase emulators:exec --only firestore --project demo-orizon --config ../../firebase.json \"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/testar-regras-firestore.mjs\"",
     "semear": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/semear.mjs",
-    "conferir-firebase": "node scripts/conferir-firebase.mjs"
+    "conferir-firebase": "node scripts/conferir-firebase.mjs",
+    "test:telas": "firebase emulators:exec --only auth,firestore --project demo-orizon --config ../../firebase.json \"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/testar-telas-emulador.mjs\"",
+    "imagem": "node scripts/construir-imagem.mjs"
   },
   "dependencies": {
     "firebase": "^12.19.0",

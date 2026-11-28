@@ -39,4 +39,22 @@ Monitoramento, backup do Firestore e domínio de produção: entram no planejame
 | 3.4 | 28/11/2026 | Pronta. CI com job `web` (tsc, lint, testes, `npm audit --omit=dev --audit-level=high`, build com `NEXT_PUBLIC_*` fictícias) e `mobile`; jobs `banco` e `publicar-banco-homolog` removidos. A auditoria acusava 5 falhas altas (nodemailer 7 e `@grpc/grpc-js` antigo): nodemailer foi para 10 e entraram os `overrides` do Vinco; zero falhas. Verificação no GitHub só no PR. |
 | 3.5 | 28/11/2026 | Pronta: passo manual em `docs/homologacao.md` (seção 3), com a conferência dos índices antes do deploy. Sem job automático, como no Vinco. |
 | 3.6 | 28/11/2026 | Pronta. `apps/web/vercel.json` removido e documentos sem Vercel como caminho de publicação. Decisão de Adriano: o projeto na Vercel do Gilmar fica conectado e ninguém mexe nele; depois do merge, o endereço antigo mostra "acesso não configurado" (esperado). |
+| extra | 28/11/2026 | Feito sem acesso ao host: rota `/api/saude` (simples, e `?completo=1` com leitura mínima no Firestore), `HEALTHCHECK` no Dockerfile, `npm run imagem -- homolog --env-file <arquivo>` (só `NEXT_PUBLIC_*` viram `build-arg`; recusa se o projeto não for o do alias) e `npm run test:telas` (9 casos: sobe o site contra os emuladores e repete a homologação por HTTP). |
 
+## Onde fica cada coisa
+
+O host guarda pouco. O site não grava nada em disco: se o host cair ou for trocado, basta subir a mesma imagem em outro lugar.
+
+| O quê | Onde fica |
+|---|---|
+| Dados (usuários, empresas, catálogo, permissões, log) | Firestore, projeto `orizon-homolog` ou `orizon-prod` |
+| Logins e senhas | Firebase Authentication |
+| Arquivos (fotos, PDFs, planilhas), quando existirem | Firebase Storage |
+| E-mails | Mailgrid da Laks |
+| Código | GitHub (repositório do Gilmar, Laks colaboradora) |
+| O site rodando | imagem Docker no host da Laks (o mesmo do Vinco) |
+| Segredos de servidor | variáveis de ambiente no host, nunca no repositório nem na imagem |
+
+**Backup do Firestore não está configurado.** É ligado no console do Firebase (backups agendados ou recuperação pontual), não depende do host, e precisa estar ligado antes de existir dado de produção.
+
+**Como o Vinco roda no host: a confirmar.** Em 28/11/2026 Adriano não sabia dizer se é Docker puro ou um painel (Easypanel, Coolify), nem qual proxy cuida do HTTPS; o repositório do Vinco só tem o Dockerfile. A imagem do Orizon serve para os dois casos (porta 3000, `HEALTHCHECK`, variáveis em runtime). Conferir no primeiro acesso ao host e registrar aqui.

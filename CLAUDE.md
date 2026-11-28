@@ -47,6 +47,7 @@ Reproduzem o CI de `.github/workflows/ci.yml`:
 - Site, em `apps/web`: `npm test`, `npm run lint`, `npm run typecheck` e `npm run build`.
 - App, em `apps/mobile`: `flutter analyze` e `flutter test`.
 - Regras do Firestore, quando mexer em `firestore.rules`: `npm run test:regras` (precisa de Java para o emulador).
+- Mexeu em login, sessão, permissão ou rota: `npm run test:telas` (sobe o site contra os emuladores; nenhum e-mail real sai).
 
 ## Banco (Firestore)
 
