@@ -10,7 +10,7 @@
 | Framework | Next.js 16 (webpack), App Router; `proxy.ts` (o antigo middleware) só confere se o cookie de sessão existe |
 | UI | React 19.1, TypeScript 5 strict, alias `@/*` para `src/`, `allowImportingTsExtensions` |
 | Estilo | CSS puro em `src/app/globals.css`, variáveis `--oz-*`; sem Tailwind (decisão de 28/11/2026) |
-| Fontes e ícones | `@fontsource` (Poppins e Oswald) e SVG inline em `components/Icons.tsx` (tarefas 2.4 e 2.5) |
+| Fontes e ícones | `next/font/google` (Poppins e Oswald) e lucide-react por `components/Icons.tsx` |
 | Validação | Zod 4 na entrada das server actions (`src/lib/entrada.ts`), com as regras de `*Regras.ts` e `lib/validation.ts` |
 | Banco | **Firestore** pelo Admin SDK (`firebase-admin` 13) só no servidor; regras em `firestore.rules` para o app |
 | Autenticação | **Firebase Authentication**: login com o SDK web (`firebase` 12) sem persistência no navegador, cookie de sessão `__session` (14 dias ou de navegador) criado em `/api/sessao`, validado no layout; código de 6 dígitos próprio para convite e Esqueci minha senha |
@@ -18,7 +18,7 @@
 | Arquivos, pagamentos, PDF | Nenhum uso ainda |
 | Mobile | Flutter 3.50 (Dart ^3.14), `firebase_core`, `firebase_auth`, `cloud_firestore`, opções por `--dart-define`; flavors `homolog` e `prod` |
 | Testes | `npm test` roda 12 scripts `scripts/testar-*.mjs` com Firestore, Auth e correio falsos (`scripts/apoio/`); `npm run test:regras` testa `firestore.rules` no emulador; app: `flutter test` |
-| Lint e tipos | ESLint 9 (`FlatCompat`, tarefa 2.6), `tsc --noEmit` |
+| Lint e tipos | ESLint 9 flat nativo (`defineConfig`), `tsc --noEmit` |
 | Deploy | Até a fase 3: Vercel (precisa das variáveis do Firebase). Alvo: Docker no host da Laks, o mesmo do Vinco |
 | CI | `.github/workflows/ci.yml`: jobs `web`, `mobile` e os jobs antigos de banco, que saem na fase 3 |
 | Segurança HTTP | `next.config.ts`: nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, HSTS; `poweredByHeader: false`; `serverExternalPackages: ["firebase-admin"]` |
@@ -131,8 +131,5 @@ Admin: `npm run criar-admin -- -P homolog email "Nome"`. Dados de referência: `
 
 | Camada | Alvo | Tarefa |
 |---|---|---|
-| Framework | Next.js 16 (`proxy.ts`, webpack) | 2.2 |
-| Fontes e ícones | `next/font` e lucide-react | 2.4 e 2.5 |
-| Lint | ESLint flat nativo | 2.6 |
 | Deploy | Docker multi-stage no host da Laks; `vercel.json` sai | 3.1 a 3.6 |
 | CI | Um job web (tsc, lint, test, audit, build); jobs do banco antigo saem | 3.4 |
