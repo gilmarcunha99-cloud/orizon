@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowIcon, CheckIcon, MailIcon } from "@/components/Icons";
 import { PasswordField } from "@/components/PasswordField";
-import { createClient } from "@/lib/supabase/client";
-import { authErrorMessage, EMAIL_RE, PASSWORD_RULES, passwordOk } from "@/lib/validation";
+import { abrirSessao } from "@/app/entrar/LoginForm";
+import { EMAIL_RE, PASSWORD_RULES, passwordOk } from "@/lib/validation";
 
 type Etapa = "email" | "codigo" | "senha" | "pronto";
 type Modo = "recuperar" | "convite";
@@ -15,67 +15,56 @@ type Props = {
   /** "recuperar" = Esqueci minha senha; "convite" = primeira senha de quem foi convidado (Admin, Atleta). */
   modo?: Modo;
   emailInicial?: string;
-  /** Vem do link do e-mail de convite. */
-  tokenHash?: string;
+  /** Vem do botão do e-mail de convite (junto com o e-mail): a tela confere sozinha. */
+  codigoInicial?: string;
 };
 const REENVIO_SEGUNDOS = 60;
 
+/** Chama uma rota do servidor e devolve a mensagem de erro em português (ou null quando deu certo). */
+async function chamar(rota: string, corpo: Record<string, string>): Promise<string | null> {
+  try {
+    const r = await fetch(rota, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    if (r.ok) return null;
+    const { erro } = (await r.json().catch(() => ({}))) as { erro?: string };
+    return erro ?? "Não foi possível concluir agora. Tente de novo.";
+  } catch {
+    return "Sem conexão com o servidor. Confira a internet e tente de novo.";
+  }
+}
+
 /**
- * Esqueci minha senha: e-mail → código de 6 dígitos → nova senha → senha redefinida.
- * O mesmo fluxo vale para o convite do Atleta e do Admin (primeira senha).
+ * Esqueci minha senha: e-mail, código de 6 dígitos, nova senha, senha redefinida.
+ * O mesmo fluxo vale para o convite (primeira senha). O código é gerado e conferido no servidor
+ * (rotas /api/codigo, /api/codigo/conferir e /api/senha); ao gravar a senha, a pessoa já entra.
  */
-export function ForgotPasswordFlow({ modo = "recuperar", emailInicial = "", tokenHash }: Props) {
+export function ForgotPasswordFlow({ modo = "recuperar", emailInicial = "", codigoInicial = "" }: Props) {
   const router = useRouter();
   const convite = modo === "convite";
   const [etapa, setEtapa] = useState<Etapa>(convite ? "codigo" : "email");
   const [email, setEmail] = useState(emailInicial);
-  const [codigo, setCodigo] = useState("");
+  const [codigo, setCodigo] = useState(/^\d{6}$/.test(codigoInicial) ? codigoInicial : "");
   const [senha, setSenha] = useState("");
   const [repetir, setRepetir] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [espera, setEspera] = useState(0);
+  const [entrou, setEntrou] = useState(false);
 
-  // Link do convite: valida o token e vai direto para a criação da senha.
+  // Botão do e-mail de convite: e-mail e código já vêm no endereço; confere sozinho e vai para a senha.
   useEffect(() => {
-    if (!convite || !tokenHash) return;
+    if (!convite || !EMAIL_RE.test(emailInicial.trim()) || !/^\d{6}$/.test(codigoInicial)) return;
     let ativo = true;
     setEnviando(true);
-    createClient()
-      .auth.verifyOtp({ token_hash: tokenHash, type: "invite" })
-      .then(({ error }) => {
-        if (!ativo) return;
-        setEnviando(false);
-        if (error) setErro("Este link expirou ou já foi usado. Digite o código do e-mail ou peça um novo convite.");
-        else setEtapa("senha");
-      });
+    chamar("/api/codigo/conferir", { email: emailInicial.trim(), codigo: codigoInicial }).then((falha) => {
+      if (!ativo) return;
+      setEnviando(false);
+      if (falha) setErro("Este link expirou ou já foi usado. Peça um novo convite a quem cadastrou você.");
+      else setEtapa("senha");
+    });
     return () => {
       ativo = false;
     };
-  }, [convite, tokenHash]);
-
-  // Link padrão do Supabase (fluxo com #access_token): abre a sessão e vai para a criação da senha.
-  useEffect(() => {
-    if (!convite) return;
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    const access_token = params.get("access_token");
-    const refresh_token = params.get("refresh_token");
-    if (params.get("error_code")) {
-      history.replaceState(null, "", window.location.pathname);
-      setErro("Este link expirou ou já foi usado. Digite o código do e-mail ou peça um novo convite.");
-      return;
-    }
-    if (!access_token || !refresh_token) return;
-    history.replaceState(null, "", window.location.pathname);
-    setEnviando(true);
-    createClient()
-      .auth.setSession({ access_token, refresh_token })
-      .then(({ error }) => {
-        setEnviando(false);
-        if (error) setErro("Este link expirou ou já foi usado. Digite o código do e-mail ou peça um novo convite.");
-        else setEtapa("senha");
-      });
-  }, [convite]);
+  }, [convite, emailInicial, codigoInicial]);
 
   useEffect(() => {
     if (espera <= 0) return;
@@ -91,11 +80,11 @@ export function ForgotPasswordFlow({ modo = "recuperar", emailInicial = "", toke
     }
     setErro(null);
     setEnviando(true);
-    const { error } = await createClient().auth.resetPasswordForEmail(email.trim());
+    // Por segurança o servidor não revela se o e-mail existe: seguimos para o código em qualquer caso.
+    const falha = await chamar("/api/codigo", { email: email.trim() });
     setEnviando(false);
-    // Por segurança, não revelamos se o e-mail existe: seguimos para o código em qualquer caso.
-    if (error && error.status === 429) {
-      setErro(authErrorMessage("rate limit"));
+    if (falha) {
+      setErro(falha);
       return;
     }
     setEspera(REENVIO_SEGUNDOS);
@@ -114,10 +103,10 @@ export function ForgotPasswordFlow({ modo = "recuperar", emailInicial = "", toke
     }
     setErro(null);
     setEnviando(true);
-    const { error } = await createClient().auth.verifyOtp({ email: email.trim(), token: codigo, type: convite ? "invite" : "recovery" });
+    const falha = await chamar("/api/codigo/conferir", { email: email.trim(), codigo });
     setEnviando(false);
-    if (error) {
-      setErro(authErrorMessage(error.message));
+    if (falha) {
+      setErro(falha);
       return;
     }
     setEtapa("senha");
@@ -135,12 +124,16 @@ export function ForgotPasswordFlow({ modo = "recuperar", emailInicial = "", toke
     }
     setErro(null);
     setEnviando(true);
-    const { error } = await createClient().auth.updateUser({ password: senha });
-    setEnviando(false);
-    if (error) {
-      setErro(authErrorMessage(error.message));
+    const falha = await chamar("/api/senha", { email: email.trim(), codigo, senha });
+    if (falha) {
+      setEnviando(false);
+      setErro(falha);
       return;
     }
+    // Senha gravada: a pessoa já entra. Se a sessão não abrir, o Continuar leva para /entrar.
+    const semSessao = await abrirSessao(email.trim().toLowerCase(), senha);
+    setEnviando(false);
+    setEntrou(!semSessao);
     setEtapa("pronto");
   }
 
@@ -283,7 +276,7 @@ export function ForgotPasswordFlow({ modo = "recuperar", emailInicial = "", toke
           <div className="status-ok" role="status">
             <CheckIcon /> {convite ? "Sua senha foi criada." : "Sua senha foi redefinida."}
           </div>
-          <button type="button" className="btn btn-primary" onClick={() => router.replace("/inicio")}>
+          <button type="button" className="btn btn-primary" onClick={() => router.replace(entrou ? "/inicio" : "/entrar")}>
             Continuar
             <ArrowIcon />
           </button>
