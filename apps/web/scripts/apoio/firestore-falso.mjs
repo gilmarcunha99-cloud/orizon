@@ -133,6 +133,11 @@ class ColRef extends Consulta {
     this.path = caminho;
     this.id = caminho.split("/").pop();
   }
+  /** Documento dono da subcoleção (null na coleção raiz), como no Admin SDK. */
+  get parent() {
+    const p = this.path.split("/");
+    return p.length > 1 ? this._db._ref(p.slice(0, -1).join("/")) : null;
+  }
   doc(id) {
     return this._db._ref(`${this.path}/${id ?? randomUUID()}`);
   }

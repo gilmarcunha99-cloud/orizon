@@ -32,7 +32,7 @@ const emMs = (v: unknown) => (v instanceof Date ? v.getTime() : ((v as { toMilli
 
 /** Segredo do HMAC. Sem ele nenhum código é gerado nem conferido. */
 export function segredoCodigo(): string {
-  const s = (process.env.CODIGO_SEGREDO ?? "").replace(/^﻿/, "").trim();
+  const s = (process.env.CODIGO_SEGREDO ?? "").replace(/^\uFEFF/, "").trim();
   if (s.length < 16) throw new ErroRegra("O envio de códigos ainda não está configurado neste ambiente. Avise o suporte técnico.");
   return s;
 }

@@ -10,7 +10,7 @@ import { extrairIdDaFila } from "./fila.ts";
  */
 
 // Remove BOM e espaços; variável vazia conta como ausente.
-const v = (s: string | undefined, padrao = "") => (s ?? "").replace(/^﻿/, "").trim() || padrao;
+const v = (s: string | undefined, padrao = "") => (s ?? "").replace(/^\uFEFF/, "").trim() || padrao;
 
 export const REMETENTE = v(process.env.MAILGRID_FROM) || v(process.env.MAILGRID_USER);
 const NOME_REMETENTE = v(process.env.MAILGRID_FROM_NAME, "Orizon Pass");

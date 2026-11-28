@@ -46,7 +46,7 @@ export async function processarWebhook(
   { segredo, remetente, autorizacao, corpo }: { segredo: string; remetente: string; autorizacao: string | null; corpo: string },
   agora = new Date(),
 ): Promise<Resposta> {
-  const token = segredo.replace(/^﻿/, "").trim();
+  const token = segredo.replace(/^\uFEFF/, "").trim();
   if (!token) return { status: 503, corpo: { erro: "Webhook não configurado" } };
   if (Buffer.byteLength(corpo) > LIMITE_BYTES) return { status: 413, corpo: { erro: "Payload muito grande" } };
 

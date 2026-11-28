@@ -15,7 +15,7 @@ if (!bruto) {
   console.error("Credencial ausente: coloque service-account.json em apps/web ou defina FIREBASE_SERVICE_ACCOUNT_KEY.");
   process.exit(1);
 }
-const conta = JSON.parse(bruto.replace(/^﻿/, ""));
+const conta = JSON.parse(bruto.replace(/^\uFEFF/, ""));
 if (typeof conta.private_key === "string") conta.private_key = conta.private_key.replace(/\\n/g, "\n");
 
 const app = initializeApp({ credential: cert(conta) });

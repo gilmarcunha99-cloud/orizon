@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatarCelular } from "@/lib/validation";
 import { reenviarConvite, salvarUsuario } from "./acoesUsuario";
-import type { Acesso } from "./acesso";
+import type { SituacaoAcesso } from "./acesso";
 import type { Inscricao, Perfil, Subtipo } from "./dados";
 import { Aviso } from "./Gaveta";
 import {
@@ -54,7 +54,7 @@ export function UsuarioForm({
   inscricoes: Inscricao[];
   souEu: boolean;
   souAdmin: boolean;
-  acesso?: { acesso: Acesso; quando: string | null };
+  acesso?: SituacaoAcesso;
 }) {
   const router = useRouter();
   const novo = !inicial.id;
@@ -413,8 +413,13 @@ export function UsuarioForm({
               </button>
             )}
           </div>
+          {acesso.naoEntregue && (
+            <p className="pl-erro">
+              O último convite não foi entregue ({acesso.naoEntregue}). Confira o e-mail da pessoa e reenvie.
+            </p>
+          )}
           <span className="pl-hint">
-            O convite é um e-mail com o link para a pessoa criar a própria senha. Ninguém da Orizon vê ou define a senha.
+            O convite é um e-mail com um código e um botão para a pessoa criar a própria senha. Ninguém da Orizon vê ou define a senha.
           </span>
         </section>
       )}

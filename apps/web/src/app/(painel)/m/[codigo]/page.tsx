@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { carregarPainel } from "@/lib/painel";
-import { createClient } from "@/lib/supabase/server";
+import { pode } from "@/lib/acesso";
+import { usuarioAtual } from "@/lib/sessao";
 import { carregarMatriz, carregarPerfis, carregarSubtipos, carregarUsuarios } from "../../plataforma/dados";
 import { PerfisTela } from "../../plataforma/PerfisTela";
 import { PermissoesTela } from "../../plataforma/PermissoesTela";
@@ -28,7 +29,7 @@ async function localizar(codigo: string) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { item } = await localizar((await params).codigo);
-  return { title: `Orizon Pass — ${item?.nome ?? "Página"}` };
+  return { title: `Orizon Pass: ${item?.nome ?? "Página"}` };
 }
 
 /** Área de conteúdo do protótipo: trilha, número + título e o espaço reservado da funcionalidade. */
@@ -56,57 +57,34 @@ export default async function FuncionalidadePage({ params }: { params: Params })
 
 /** Telas já construídas; as demais mostram o espaço reservado do protótipo. */
 async function Tela({ codigo, num, nome }: { codigo: string; num: string; nome: string }) {
+  const ator = await usuarioAtual();
+  const criar = pode(ator, codigo, "criar");
+  const editar = pode(ator, codigo, "editar");
   if (codigo === "cadastros.perfis") return <PerfisTela perfis={await carregarPerfis()} />;
   if (codigo === "cadastros.subtipos") {
     const [subtipos, perfis] = await Promise.all([carregarSubtipos(), carregarPerfis()]);
     return <SubtiposTela subtipos={subtipos} perfis={perfis} />;
   }
   if (codigo === "cadastros.usuarios") {
-    const supabase = await createClient();
-    const [usuarios, perfis, criar, editar] = await Promise.all([
-      carregarUsuarios(),
-      carregarPerfis(),
-      supabase.rpc("pode", { f: codigo, a: "criar" }),
-      supabase.rpc("pode", { f: codigo, a: "editar" }),
-    ]);
-    return <UsuariosTela usuarios={usuarios} perfis={perfis} podeCriar={Boolean(criar.data)} podeEditar={Boolean(editar.data)} />;
+    const [usuarios, perfis] = await Promise.all([carregarUsuarios(), carregarPerfis()]);
+    return <UsuariosTela usuarios={usuarios} perfis={perfis} podeCriar={criar} podeEditar={editar} />;
   }
   if (codigo === "cadastros.clientes") {
-    const supabase = await createClient();
-    const [clientes, criar, editar] = await Promise.all([
-      carregarClientes(),
-      supabase.rpc("pode", { f: codigo, a: "criar" }),
-      supabase.rpc("pode", { f: codigo, a: "editar" }),
-    ]);
-    return <ClientesTela clientes={clientes} podeCriar={Boolean(criar.data)} podeEditar={Boolean(editar.data)} />;
+    const clientes = await carregarClientes();
+    return <ClientesTela clientes={clientes} podeCriar={criar} podeEditar={editar} />;
   }
   if (codigo === "cadastros.fornecedores") {
-    const supabase = await createClient();
-    const [fornecedores, criar, editar] = await Promise.all([
-      carregarFornecedores(),
-      supabase.rpc("pode", { f: codigo, a: "criar" }),
-      supabase.rpc("pode", { f: codigo, a: "editar" }),
-    ]);
-    return <FornecedoresTela fornecedores={fornecedores} podeCriar={Boolean(criar.data)} podeEditar={Boolean(editar.data)} />;
+    const fornecedores = await carregarFornecedores();
+    return <FornecedoresTela fornecedores={fornecedores} podeCriar={criar} podeEditar={editar} />;
   }
   if (codigo === "cadastros.patrocinadores") {
-    const supabase = await createClient();
-    const [patrocinadores, criar, editar] = await Promise.all([
-      carregarPatrocinadores(),
-      supabase.rpc("pode", { f: codigo, a: "criar" }),
-      supabase.rpc("pode", { f: codigo, a: "editar" }),
-    ]);
-    return <PatrocinadoresTela patrocinadores={patrocinadores} podeCriar={Boolean(criar.data)} podeEditar={Boolean(editar.data)} />;
+    const patrocinadores = await carregarPatrocinadores();
+    return <PatrocinadoresTela patrocinadores={patrocinadores} podeCriar={criar} podeEditar={editar} />;
   }
   const tipoItem = tipoDoCodigo(codigo);
   if (tipoItem) {
-    const supabase = await createClient();
-    const [itens, criar, editar] = await Promise.all([
-      carregarCatalogo(tipoItem),
-      supabase.rpc("pode", { f: codigo, a: "criar" }),
-      supabase.rpc("pode", { f: codigo, a: "editar" }),
-    ]);
-    return <CatalogoTela tipo={tipoItem} itens={itens} podeCriar={Boolean(criar.data)} podeEditar={Boolean(editar.data)} />;
+    const itens = await carregarCatalogo(tipoItem);
+    return <CatalogoTela tipo={tipoItem} itens={itens} podeCriar={criar} podeEditar={editar} />;
   }
   if (codigo === "plataforma.permissoes") {
     const [{ funcs, permissoes }, perfis] = await Promise.all([carregarMatriz(), carregarPerfis()]);

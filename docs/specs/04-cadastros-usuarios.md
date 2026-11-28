@@ -12,14 +12,15 @@ Quem acessa: perfis com permissão em `cadastros.usuarios` (Ver, Criar, Editar).
 Campos de todos: nome completo, e-mail, CPF, celular, data de nascimento, sexo (Feminino/Masculino), situação, perfil, sub-tipo.
 Ficha do atleta (só para quem tem perfil Atleta): cidade, UF, camiseta (PP a XG), grupo/assessoria, contato de emergência (nome e celular),
 tipo sanguíneo, observações de saúde/alergias e, para menor de 18 anos, responsável legal (nome, CPF, celular).
-A ficha mostra a situação de acesso: já acessou, convite enviado (com botão **Reenviar convite**) ou sem convite.
+A ficha mostra a situação de acesso: já acessou, convite enviado (com botão **Reenviar convite**) ou sem convite. Se o último convite voltou (bounce informado pelo Mailgrid), a ficha avisa "O último convite não foi entregue" com o motivo (28/11/2026).
 
 ## Regras
 - **Um cadastro por CPF e um perfil por pessoa** (27/11).
 - **Atleta não é cadastrado pela web**: só pelo celular ou pela planilha em 3.3 Inscrições. A gestão pode editar a ficha de um Atleta que já existe (27/11).
 - **Visitante não é cadastrado pela web** nem pela importação: só pelo celular (27/11).
 - CPF, e-mail e celular não repetem. O e-mail é o login e só é escolhido no cadastro (não muda na edição).
-- Novo usuário recebe **convite por e-mail** para criar a senha (destino `/criar-senha`). Se o e-mail não sair (limite de envio), a conta é criada e o convite é reenviado depois pela ficha.
+- Novo usuário recebe **convite por e-mail** com código de 6 dígitos e botão para criar a senha (destino `/criar-senha`). Se o e-mail não sair, a conta é criada e o convite é reenviado depois pela ficha.
+- Inativar a pessoa desliga a conta de acesso e encerra as sessões abertas dela (28/11/2026).
 - Reenviar convite só para quem ainda não acessou.
 - Nomes em CAIXA ALTA, e-mail minúsculo, documentos só com dígitos (também por gatilho no banco).
 
@@ -36,10 +37,10 @@ A ficha mostra a situação de acesso: já acessou, convite enviado (com botão 
 | Ficha incompleta | Na ficha do atleta, informe cidade e UF. / escolha o tamanho da camiseta. / informe o contato de emergência com celular válido. |
 | Atleta menor | Atleta menor de 18 anos: informe nome, CPF e celular do responsável legal. |
 
-## Banco
-- Tabelas `usuario`, `usuario_perfil` (índice único por usuário = um perfil), `ficha_atleta`.
-- Função `salvar_usuario(p_id, p_dados, p_novo)`; gatilhos de padronização e de celular único.
-- O convite usa a chave secreta do Supabase (`SUPABASE_SERVICE_ROLE_KEY`, configurada na Vercel).
+## Banco (Firestore, migração de stack de 28/11/2026)
+- Um documento por pessoa em `usuarios/{uid}`: dados pessoais, `perfil` e `subtipoId` (um perfil por pessoa) e a ficha do atleta embutida em `fichaAtleta`. O `uid` é o mesmo da conta no Firebase Auth.
+- CPF, celular e e-mail não repetem: `unicos/cpf_*`, `unicos/celular_*` e `unicos/email_*` criados na mesma transação da gravação.
+- Regras em `apps/web/src/lib/usuarios.ts`, testadas em `scripts/testar-usuarios.mjs`. O convite usa o código de `lib/codigos.ts` e sai pelo Mailgrid.
 
 ## Guardado para depois (27/11)
 - Prévia B: importação da planilha padrão em 3.3 Inscrições (procura pelo CPF: existe → só inscrição e atualiza; novo → cria Atleta + convite; cria só Atleta).

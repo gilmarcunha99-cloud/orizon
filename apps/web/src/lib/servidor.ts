@@ -6,11 +6,18 @@ import { firebaseWeb } from "./env.ts";
 import { adminAuth, adminDb, firebaseAdminConfigurado } from "./firebase-admin.ts";
 import { correioMailgrid } from "./mailgrid.ts";
 import type { DepsSenha } from "./senha.ts";
+import type { DepsUsuarios } from "./usuarios.ts";
 
 /** Ligações de verdade (Firestore, Auth, Mailgrid) para as rotas e as server actions. */
 export function depsSenha(): DepsSenha {
   if (!firebaseAdminConfigurado()) throw new ErroRegra("O acesso deste ambiente ainda não foi configurado. Avise o suporte técnico.");
   return { db: adminDb(), auth: adminAuth(), correio: correioMailgrid, segredo: segredoCodigo() };
+}
+
+/** Ligações para o cadastro de usuários. Sem CODIGO_SEGREDO o cadastro funciona e só o convite não sai. */
+export function depsUsuarios(): Omit<DepsUsuarios, "db"> {
+  const segredo = (process.env.CODIGO_SEGREDO ?? "").replace(/^\uFEFF/, "").trim();
+  return { auth: adminAuth(), correio: correioMailgrid, segredo, siteUrl: siteUrl() };
 }
 
 /** Endereço público do site, para os links dos e-mails. */

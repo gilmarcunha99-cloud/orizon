@@ -24,7 +24,7 @@ if (!bruto) {
   console.error("Credencial ausente: coloque service-account.json em apps/web ou defina FIREBASE_SERVICE_ACCOUNT_KEY.");
   process.exit(1);
 }
-const conta = JSON.parse(bruto.replace(/^﻿/, ""));
+const conta = JSON.parse(bruto.replace(/^\uFEFF/, ""));
 if (conta.project_id !== projetos[alias]) {
   console.error(`A credencial é do projeto ${conta.project_id}, mas -P ${alias} aponta para ${projetos[alias]}. Nada foi gravado.`);
   process.exit(1);
