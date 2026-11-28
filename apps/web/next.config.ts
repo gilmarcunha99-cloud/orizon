@@ -10,6 +10,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // O Admin SDK do Firebase roda só no servidor Node e não deve ser empacotado (mesmo ajuste do Vinco).
+  serverExternalPackages: ["firebase-admin"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

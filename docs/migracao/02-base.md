@@ -29,3 +29,9 @@ Total: 18 a 37 h. A tarefa 2.7 não será feita (decisão de Adriano em 28/11/20
 ## Fora desta fase
 
 Mudança visual (cor, espaçamento, componente) além do que o Tailwind obrigar em 2.7; qualquer funcionalidade nova.
+
+## Andamento
+
+| Tarefa | Data | Situação |
+|---|---|---|
+| 2.1 | 28/11/2026 | Pronta, na branch `migracao/stack`: `engines.node` 22.x, `@types/node` ^22; `serverExternalPackages: ["firebase-admin"]` no `next.config.ts` (risco listado acima, resolvido antes do Next 16). |
