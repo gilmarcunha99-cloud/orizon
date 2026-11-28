@@ -7,7 +7,7 @@
 | Camada | Tecnologia |
 |---|---|
 | Runtime | Node 22.x (`engines`), `@types/node ^22`; os testes importam `.ts` direto (type stripping, Node 22.18 ou superior) |
-| Framework | Next.js 15.5, App Router; `middleware.ts` só confere se o cookie de sessão existe. Next 16 é a tarefa 2.2 |
+| Framework | Next.js 16 (webpack), App Router; `proxy.ts` (o antigo middleware) só confere se o cookie de sessão existe |
 | UI | React 19.1, TypeScript 5 strict, alias `@/*` para `src/`, `allowImportingTsExtensions` |
 | Estilo | CSS puro em `src/app/globals.css`, variáveis `--oz-*`; sem Tailwind (decisão de 28/11/2026) |
 | Fontes e ícones | `@fontsource` (Poppins e Oswald) e SVG inline em `components/Icons.tsx` (tarefas 2.4 e 2.5) |
@@ -63,7 +63,7 @@ apps/web/src/
     codigos.ts, senha.ts     código de 6 dígitos, Esqueci minha senha, Criar senha
     emails.ts, correio.ts, mailgrid.ts, fila.ts, webhookMailgrid.ts
     unicos.ts, auditoria.ts, entrada.ts, semente.ts, validation.ts
-  middleware.ts
+  proxy.ts
 apps/web/scripts/            criar-admin, semear, conferir-firebase, testar-*.mjs, apoio/firestore-falso.mjs
 apps/mobile/lib/             main.dart, core/env.dart, core/theme.dart
 packages/brand/              tokens (css, json, dart), logo/*.svg

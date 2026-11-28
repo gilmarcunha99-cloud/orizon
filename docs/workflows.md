@@ -19,7 +19,7 @@ Abre /entrar (com sessão válida, a página manda para /inicio)
       • nenhum módulo liberado → "Nenhum módulo liberado"
 ```
 
-O `middleware.ts` só confere se o cookie existe (rota protegida sem cookie vai para `/entrar`). A validação de verdade (assinatura, revogação, usuário ativo) é feita no layout do painel, no servidor.
+O `proxy.ts` (antigo middleware) só confere se o cookie existe (rota protegida sem cookie vai para `/entrar`). A validação de verdade (assinatura, revogação, usuário ativo) é feita no layout do painel, no servidor.
 
 ### 1.2 Esqueci minha senha (`/esqueci-senha`, 3 etapas)
 
