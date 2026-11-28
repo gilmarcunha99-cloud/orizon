@@ -69,9 +69,13 @@ Base de testes `scripts/testar-*.mjs` criada antes de tudo, começando pelos `*R
 ## Domínio do produto
 
 - Site de homologação **no ar** em `orizon-git-homolog-zumar1.vercel.app` (Vercel, branch `homolog`). O domínio `homolog.orizonsportss.com.br` fica para depois. Produção: endereço a definir pela Laks.
-- E-mail de login: remetente previsto `nao-responda@orizonsportss.com.br`, nome "Orizon Pass". **SMTP do Mailgrid ainda não ligado**: hoje saem os e-mails padrão do Supabase, só com link, sem o código de 6 dígitos.
+- E-mail de acesso: Mailgrid da Laks, remetente `orizon@laks.net.br`, nome "Orizon Pass" (decisão de 28/11/2026). Antes da produção, trocar para o domínio da Orizon com SPF e DKIM.
 - App: bundle `br.com.orizon.pass` (produção) e `br.com.orizon.pass.hml` (homologação), flavors Flutter.
 - Marca: azul `#003E49` (Deep Horizon Blue), laranja `#E48519` (Energy Pulse Orange), fontes Poppins e Oswald. Fonte única em `packages/brand`.
+
+## Migração de stack: fase 1 concluída (28/11/2026)
+
+Na branch `migracao/stack` o código já roda em Firebase (Firestore e Authentication), com e-mail pelo Mailgrid da Laks, Zod nas ações, termos e privacidade publicados e o app Flutter no Firebase. 12 scripts de teste com banco falso e as regras do Firestore testadas no emulador. As telas foram homologadas na máquina contra os emuladores. Falta o projeto Firebase real (credencial do Adriano), as fases 2 e 3 e o PR único em `homolog`. Andamento em [migracao/01-banco-auth.md](migracao/01-banco-auth.md).
 
 ## Status atual
 

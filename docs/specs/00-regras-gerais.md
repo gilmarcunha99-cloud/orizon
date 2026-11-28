@@ -15,7 +15,7 @@ Valem para todas as funcionalidades.
 - CPF, CNPJ, CEP, celular e telefone são gravados **só com dígitos** e mostrados com máscara.
 - Celular: DDD + 9 dígitos, começando com 9. Telefone fixo: DDD + 8 dígitos, começando de 2 a 5.
 - CPF e CNPJ são conferidos pelos dígitos verificadores.
-- A regra vale também no banco (gatilhos), não só na tela.
+- A regra vale também no servidor (padronização antes de gravar), não só na tela.
 
 ## Telas
 - Fundo Cloud Mist (#E4E7E7), campos brancos, botão principal azul (#003E49) com seta laranja; textos só o essencial (16/11).
@@ -25,10 +25,11 @@ Valem para todas as funcionalidades.
 - Barra de opções das listas de cadastro (28/11): busca e filtros à esquerda, botão **+ Novo** sempre à direita e sem a contagem de registros. Vale para todos os cadastros (modelo: 2.1 Usuários).
 
 ## Permissões e registro
-- Cada tela confere a permissão do perfil (Ver, Criar, Editar, Aprovar) definida em 1.5 Permissões; o banco confere de novo (RLS).
+- Cada tela confere a permissão do perfil (Ver, Criar, Editar, Aprovar) definida em 1.5 Permissões; o servidor confere de novo antes de ler ou gravar.
 - O módulo Plataforma é só do Admin.
-- Alterações importantes ficam registradas no log de auditoria (`registrar_log`).
+- Alterações importantes ficam registradas no log de auditoria (`logAuditoria`, gravado na mesma transação).
 
-## Banco
-- Toda tabela nova precisa de `grant` para `authenticated` (o projeto de homologação não libera sozinho).
-- Migrações em `supabase/migrations/`, numeradas por data e hora.
+## Banco (Firestore, desde a migração de stack de 28/11/2026)
+- Só o servidor grava. Coleções descritas em `docs/spec.md` e `docs/migracao/05-mapeamento-firestore.md`.
+- Valores que não podem repetir passam pela coleção `unicos`.
+- O app de celular lê e grava só o que `firestore.rules` libera.

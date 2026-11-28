@@ -1,105 +1,96 @@
 # Configurar o ambiente de homologação
 
-Passos feitos uma única vez. Os que dependem de conta (Supabase, Vercel, Mailgrid) são feitos pelo Gilmar;
-o restante já está no repositório.
+Stack nova (migração de 28/11/2026): Firebase (Firestore e Authentication), e-mail pelo Mailgrid da Laks, site Next.js.
+Os passos que dependem de conta são feitos pelo Adriano; o restante já está no repositório. Nenhuma senha, chave ou
+token passa por chat, código ou commit.
 
-## Situação em 27/11/2026
+## Situação em 28/11/2026
 
 | Item | Situação |
 | --- | --- |
-| Banco `orizon-homolog` (Supabase, São Paulo) | Feito (26/11) |
-| Login e e-mails (seção 2) | Feito, **menos o SMTP do Mailgrid**: por enquanto saem os e-mails padrão do Supabase (só link, sem código) |
-| Segredos do GitHub (seção 3) | **Não configurados**: as migrações são aplicadas à mão (veja abaixo) |
-| Site de homologação (seção 4) | No ar em https://orizon-git-homolog-zumar1.vercel.app (o domínio `homolog.orizonsportss.com.br` fica para depois) |
-| Admin (seção 5) | Feito: e-mail do Gilmar, só com o perfil Admin |
-| App de celular (seção 6) | Ainda não começou |
+| Projetos Firebase `orizon-homolog` e `orizon-prod` | **Pendente (Adriano)** |
+| `service-account.json` de homologação em `apps/web/` | **Pendente (Adriano)** |
+| Mailgrid da Laks (`cloud25.mailgrid.net.br`, remetente `orizon@laks.net.br`) | Conta definida; falta `MAILGRID_PASS` no `.env.local` |
+| `MAILGRID_WEBHOOK_TOKEN` e `CODIGO_SEGREDO` | **Pendente (Adriano)** |
+| Host da Laks (mesmo do Vinco) e domínios | Fase 3 da migração |
+| Homologação local nos emuladores | Feita em 28/11 (ver seção 7) |
 
-**Como aplicar uma migração enquanto não há segredos no GitHub:** abra o **SQL Editor** do Supabase, rode o arquivo
-de `supabase/migrations/` e registre a versão em `supabase_migrations.schema_migrations`.
-Atenção: neste projeto as tabelas novas **não** ficam liberadas sozinhas para usuários logados; cada tabela nova
-precisa dos `grant` (a migração `20261127030000` já deixa a regra padrão para as próximas).
+## 1. Firebase: criar os projetos
 
-## 1. Supabase: criar o banco de homologação
+1. No console do Firebase, crie `orizon-homolog` e `orizon-prod` (nomes já registrados em `.firebaserc`).
+2. Em cada um: **Firestore Database** em modo nativo, região `southamerica-east1`; **Authentication** com o provedor
+   **E-mail/senha** ligado.
+3. **Configurações do projeto › Seus apps › Web**: registre o app web e anote a configuração pública
+   (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`). Ela não é segredo.
+4. **Configurações do projeto › Contas de serviço › Gerar nova chave privada**: baixe o arquivo e salve como
+   `apps/web/service-account.json` (fica fora do git). No host, o mesmo JSON vai inteiro na variável
+   `FIREBASE_SERVICE_ACCOUNT_KEY`.
 
-1. Em https://supabase.com, crie a organização Orizon (plano gratuito) e um projeto:
-   - Nome: `orizon-homolog`
-   - Região: **South America (São Paulo)**
-   - Guarde a senha do banco num gerenciador de senhas.
-2. Em **Project Settings › API Keys**, anote:
-   - Project URL
-   - chave **Publishable** (pública; antiga `anon`)
-   - chave **Secret** (secreta, antiga `service_role`: nunca colar em chat, e-mail ou no app)
-   - o **Project ID** (aparece na URL do painel)
+## 2. Variáveis do site
 
-## 2. Supabase: login e e-mails
+Copie `apps/web/.env.example` para `apps/web/.env.local` e preencha:
 
-Em **Authentication**:
+- `NEXT_PUBLIC_APP_ENV` = `homolog` e `NEXT_PUBLIC_APP_URL` = endereço público da homologação (vai nos links dos e-mails)
+- `NEXT_PUBLIC_FIREBASE_*` = configuração pública do passo 1.3
+- `MAILGRID_PASS` = senha SMTP de `orizon@laks.net.br`
+- `MAILGRID_WEBHOOK_TOKEN` e `CODIGO_SEGREDO` = dois valores aleatórios longos e diferentes. Para gerar:
 
-- **URL Configuration**
-  - Site URL: endereço da homologação (hoje `https://orizon-git-homolog-zumar1.vercel.app`; no futuro `https://homolog.orizonsportss.com.br`)
-  - Redirect URLs: o mesmo endereço com `/**` no final
-- **Providers › Email**: Confirm email ligado; Email OTP length = 6; Email OTP expiration = 86400 (24 horas)
-- **Policies / Passwords**: mínimo 8 caracteres; exigir minúsculas, maiúsculas, números e símbolos
-- **Emails › SMTP Settings** (Mailgrid):
-  - Host, porta, usuário e senha SMTP do Mailgrid
-  - Remetente: `nao-responda@orizonsportss.com.br`, nome `Orizon Pass`
-  - O domínio precisa estar verificado no Mailgrid (SPF e DKIM) para os e-mails não caírem no spam
-- **Emails › Templates**: cole o conteúdo dos arquivos de `supabase/templates/`
-  - Invite user → `convite.html` (assunto: "Orizon Pass: crie a sua senha")
-  - Reset password → `redefinir-senha.html` (assunto: "Orizon Pass: código para redefinir a senha")
-  - Confirm signup → `confirmar-email.html` (assunto: "Orizon Pass: confirme o seu e-mail")
-  - Magic link → `codigo-acesso.html` (assunto: "Orizon Pass: seu código de acesso")
-  - Os modelos só podem ser trocados depois que o SMTP próprio (Mailgrid) estiver ligado.
+  ```powershell
+  -join ((1..48) | ForEach-Object { '{0:x}' -f (Get-Random -Max 16) })
+  ```
 
-## 3. GitHub: segredos e proteção das branches
+Conferir a ligação (mostra o projeto e as coleções, nunca a chave): `npm run conferir-firebase`.
 
-1. **Settings › Environments › New environment** `homolog`:
-   - Secrets: `SUPABASE_ACCESS_TOKEN` (Supabase › Account › Access Tokens) e `SUPABASE_DB_PASSWORD`
-   - Variables: `SUPABASE_PROJECT_ID`
-   Com isso, cada merge em `homolog` aplica as migrações no banco automaticamente.
-2. **Settings › Branches**: proteja `homolog` e `main` (exigir pull request e as verificações "Site", "App" e "Banco").
+## 3. Banco: regras, índices e dados de referência
 
-## 4. Vercel: publicar a homologação
+Em `apps/web`, com o `service-account.json` de homologação:
 
-1. No GitHub, em **Settings › Integrations › GitHub Apps › Vercel › Configure**, libere o repositório `orizon`
-   (feito: desde 26/11 cada pull request ganha uma prévia e a branch `homolog` é publicada sozinha).
-2. No projeto `orizon` da Vercel, **Settings › Build and Deployment**:
-   - Framework Preset: **Next.js**
-   - Root Directory: `apps/web`
-   O site que está hoje em produção continua no ar: a produção só é publicada de novo quando a `main` mudar.
-3. **Settings › Environment Variables**, ambiente **Preview**, branch `homolog`:
-   - `NEXT_PUBLIC_APP_ENV` = `homolog`
-   - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = chave Publishable
-   - `SUPABASE_SERVICE_ROLE_KEY` = chave Secret (usada para enviar convites a novos usuários)
-4. **Settings › Domains**: adicione `homolog.orizonsportss.com.br` ligado à branch `homolog` e crie o CNAME
-   indicado pela Vercel no provedor do domínio.
+```powershell
+firebase deploy --only firestore -P homolog --config ../../firebase.json
+```
+
+```powershell
+npm run semear -- -P homolog
+```
+
+O primeiro publica `firestore.rules` e `firestore.indexes.json`. O segundo grava os 10 perfis do sistema com as
+permissões iniciais, os 6 sub-tipos e os termos 1.0; ele recusa se a credencial for de outro projeto e pode rodar de
+novo sem duplicar nada.
+
+## 4. Mailgrid: webhook de entrega
+
+Quando o site estiver no host, cadastre no painel do Mailgrid o endpoint `https://<endereço>/api/webhooks/mailgrid`
+com o cabeçalho `Authorization: Bearer <MAILGRID_WEBHOOK_TOKEN>`. A conta atende vários sistemas: o site só aceita
+eventos do remetente `orizon@laks.net.br` e ignora os outros com 200.
 
 ## 5. Criar o Admin
 
-O Admin recebe um convite por e-mail e cria a própria senha (nenhuma senha é enviada por chat).
+O Admin recebe o convite por e-mail (código de 6 dígitos e botão **Criar minha senha**) e cria a própria senha.
 
-Pelo painel do Supabase, sem terminal:
-
-1. **Authentication › Users › Add user › Send invitation**, com o e-mail do Admin.
-2. **SQL Editor**, rode (trocando o e-mail):
-
-   ```sql
-   insert into public.usuario_perfil (usuario_id, perfil)
-   select id, 'admin' from auth.users where email = 'email-do-admin@exemplo.com'
-   on conflict do nothing;
-   ```
-
-3. O Admin abre o e-mail, toca em **Criar minha senha** (ou usa o código em `/criar-senha`) e entra.
-
-Ou pelo terminal, em `apps/web` com o `.env.local` preenchido: `npm run criar-admin -- email@exemplo.com "Nome"`.
+```powershell
+npm run criar-admin -- -P homolog email@exemplo.com "Nome da pessoa"
+```
 
 ## 6. App de celular (Android)
 
-```bash
+```powershell
 cd apps/mobile
-cp env/homolog.example.json env/homolog.json   # preencha URL e chave Publishable
+Copy-Item env/homolog.example.json env/homolog.json
 flutter build apk --flavor homolog --dart-define-from-file=env/homolog.json
 ```
 
-O APK pode ser instalado direto no celular para os testes. iPhone (TestFlight) fica para quando houver a conta Apple Developer.
+Preencha `env/homolog.json` com a configuração do app Android do projeto `orizon-homolog` (fica fora do git).
+Nenhum `google-services.json` é necessário: as opções do Firebase vão por `--dart-define`.
+
+## 7. Homologação local com os emuladores (sem conta nenhuma)
+
+Para testar as telas na máquina, sem projeto real e sem enviar e-mail:
+
+1. Na raiz: `firebase emulators:start --only auth,firestore --project demo-orizon`.
+2. Em `apps/web`, suba o site com `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`, `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`,
+   `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-orizon` e uma
+   `NEXT_PUBLIC_FIREBASE_API_KEY` qualquer.
+3. Com os emuladores ligados, nenhum e-mail real sai: o convite e os códigos aparecem no terminal do `next dev`.
+4. Regras do Firestore: `npm run test:regras` (sobe o emulador sozinho).
+
+O modo emulador só existe fora de produção e com as duas variáveis de emulador definidas.

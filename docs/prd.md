@@ -20,13 +20,14 @@ Fonte: [specs/00-regras-gerais.md](specs/00-regras-gerais.md).
 Fonte: [specs/01-login-web.md](specs/01-login-web.md).
 
 - **[código]** Login por e-mail e senha; senha forte (8 caracteres, minúscula, maiúscula, número, símbolo).
-- **[código]** Recuperação e convite por código de 6 dígitos (24 h, reenvio após 60 s) ou link. **Hoje chega só o link**: o SMTP do Mailgrid não está ligado e o Supabase manda o e-mail padrão.
+- **[código]** Recuperação e convite por código de 6 dígitos gerado no servidor (24 h, 5 tentativas, reenvio após 60 s, um código ativo por e-mail); o convite traz também um botão que abre `/criar-senha` com e-mail e código. E-mail pelo Mailgrid da Laks (migração de 28/11/2026).
 - **[código]** "Esqueci minha senha" não revela se o e-mail existe.
-- **[código]** Toda conta nova nasce Visitante (trigger `ao_criar_conta`); perfis internos são dados na tela 2.1.
+- **[código]** Conta do painel nasce com o perfil escolhido na tela 2.1 (o antigo gatilho que criava Visitante saiu com o Supabase). Autocadastro de Visitante será no app, pelo servidor.
+- **[código]** Usuário inativo ou excluído não entra; inativar desliga a conta no Auth e encerra as sessões.
 - **[código]** Primeiro acesso web **pausado** em 27/11: `/primeiro-acesso` redireciona para `/entrar`. O fluxo (e-mail, código, senha, dados, aceite de termos) fica guardado para o celular.
 - **[código]** Rotas `/inicio` e `/m/...` exigem sessão.
 - **[código]** Páginas `/termos` e `/privacidade` publicadas na versão 1.0 em 28/11/2026 (texto da Laks, revisão de Adriano pendente; dados da empresa entre colchetes).
-- **Decisão para a migração [decidida por Adriano em 28/11/2026: código]:** o Firebase Auth não envia código de 6 dígitos nativamente, só link. Como a tela aprovada usa código e hoje nem o Supabase está mandando código, a Laks vai implementar o código no servidor: gera, guarda o HMAC com validade de 24 h em `codigosAcesso/{email}`, envia por Nodemailer e, ao validar, emite a sessão ou o link de redefinição. Mantém a experiência aprovada e elimina a dependência do provedor.
+- **Decisão de Adriano em 28/11/2026: código, não link.** O Firebase Auth só manda link; o código é gerado no servidor, guardado como HMAC em `codigosAcesso/{e-mail}` e enviado por Nodemailer. Implementado na fase 1 da migração.
 
 ## Módulo Plataforma (exclusivo do Admin)
 
@@ -72,23 +73,24 @@ Regras de módulo que atravessam as telas:
 ## Integrações Externas
 
 - **[código]** ViaCEP (`viacep.com.br`), chamado do navegador para preencher endereço.
-- **[código]** E-mail de login via Supabase Auth (padrão, sem SMTP próprio). No alvo, Nodemailer + Mailgrid.
+- **[código]** E-mail de acesso por Nodemailer + Mailgrid da Laks (`orizon@laks.net.br`), com webhook de entrega filtrado pelo remetente.
+- **[código]** Firebase (Firestore e Authentication).
 - Previstas no menu, sem código: ASAAS, WhatsApp, E-mail (configuração).
 
 ## Restrições e Invariantes
 
-Cada item diz como é garantido hoje e como fica no alvo.
+Como cada uma é garantida no código depois da migração (28/11/2026). Os testes citados ficam em `apps/web/scripts/`.
 
-1. **[código]** Um perfil por pessoa. Hoje: índice único em `usuario_perfil.usuario_id`. Alvo: campo `perfil` em `usuarios/{uid}`.
-2. **[código]** CPF, celular e e-mail únicos. Hoje: índice, trigger e checagem na action. Alvo: documentos em `unicos/` criados com `.create()` na mesma transação; sem isso a unicidade deixa de existir.
-3. **[código]** Documento de empresa único entre não excluídos. Hoje: índice parcial. Alvo: id do documento = CNPJ/CPF.
-4. **[código]** Nome de item único por tipo entre não excluídos. Hoje: índice parcial. Alvo: `unicos/item_{tipo}_{nome}`.
-5. **[código]** Admin não é inativado, excluído nem perde o código; ninguém se auto-rebaixa de Admin nem se auto-inativa.
-6. **[código]** Log de auditoria é somente inserção; só Admin lê. Alvo: gravação só pelo Admin SDK, regra do Firestore nega cliente.
-7. **[código]** `ativo`, `excluido_em` e `email` do usuário só mudam por quem tem `cadastros.usuarios:editar`.
-8. **[código]** Atleta e Visitante nunca são criados pela web.
-9. **[código]** Plataforma é só do Admin e fica fora da matriz.
-10. **[código]** Toda gravação composta (usuário + perfil + ficha; empresa + papel + itens; matriz inteira) acontece numa única função do banco. Alvo: uma transação do Admin SDK por operação. Não dividir em várias escritas.
-11. **[código]** Itens oferecidos de um fornecedor só dentro das categorias marcadas; desmarcar categoria retira os itens dela.
-12. **[código]** Campos de patrimônio do equipamento são zerados quando o item não é próprio; `proprio` e `alugado` são falsos fora do tipo equipamento.
+1. **[código]** Um perfil por pessoa: campo `perfil` em `usuarios/{uid}` (`testar-usuarios.mjs`).
+2. **[código]** CPF, celular e e-mail únicos: documentos em `unicos/` criados com `tx.create()` na mesma transação; o CPF nunca é liberado (`testar-usuarios.mjs`).
+3. **[código]** Um cadastro de empresa por CNPJ/CPF: `unicos/documento_*`; o mesmo documento em outro papel soma o papel (`testar-empresas.mjs`).
+4. **[código]** Nome de item único por tipo: `unicos/item_<tipo>_*` (`testar-itens.mjs`).
+5. **[código]** Admin não é inativado nem excluído e não muda de código; ninguém se auto-rebaixa de Admin nem se auto-inativa (`testar-perfis.mjs`, `testar-usuarios.mjs`).
+6. **[código]** Log de auditoria gravado só pelo servidor, na mesma transação; as regras do Firestore negam o cliente (`testar-regras-firestore.mjs`).
+7. **[código]** `ativo`, `excluidoEm`, `email`, `perfil`, `cpf` e `subtipoId` só mudam pelo servidor, com `cadastros.usuarios:editar`; o app não altera esses campos (`firestore.rules`).
+8. **[código]** Atleta e Visitante nunca são criados pela web (`testar-usuarios.mjs`, `testar-entradas.mjs`).
+9. **[código]** Plataforma é só do Admin e fica fora da matriz (`testar-acesso.mjs`, `testar-perfis.mjs`).
+10. **[código]** Toda gravação composta (usuário + unicidades + log; empresa + papel + itens + contagem nos itens; matriz inteira) é uma única transação do Admin SDK. Não dividir em várias escritas.
+11. **[código]** Itens oferecidos de um fornecedor só dentro das categorias marcadas; desmarcar categoria retira os itens dela, e a contagem `fornecedoresQtd` do item acompanha (`testar-empresas.mjs`).
+12. **[código]** Campos de patrimônio do equipamento são zerados quando o item não é próprio; `proprio` e `alugado` são falsos fora do tipo equipamento (`testar-itens.mjs`).
 13. **[hipótese]** Nenhum dado de produção existe: a migração recria o banco de homologação do zero, sem script de carga, só com os dados de referência (perfis, sub-tipos, funcionalidades, permissões iniciais, termos 1.0).

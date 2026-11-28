@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { carregarPainel } from "@/lib/painel";
 
-export const metadata: Metadata = { title: "Orizon Pass — Início" };
+export const metadata: Metadata = { title: "Orizon Pass: Início" };
 
 /** Abre na primeira funcionalidade liberada ao perfil, como no protótipo aprovado. */
 export default async function InicioPage() {

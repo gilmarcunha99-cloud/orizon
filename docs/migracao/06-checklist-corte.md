@@ -12,14 +12,14 @@ Marcar cada item com a data. A migração termina quando todos estiverem marcado
 
 ## Durante a fase 1
 
-- [ ] Base de testes rodando (`npm test` em `apps/web`) desde 28/11/2026.
-- [ ] Cada tarefa de [01-banco-auth.md](01-banco-auth.md) marcada com data.
+- [x] 28/11/2026. Base de testes rodando (`npm test` em `apps/web`): 12 scripts; regras do Firestore no emulador (`npm run test:regras`).
+- [x] 28/11/2026. Tarefas 1.1 a 1.18 marcadas em [01-banco-auth.md](01-banco-auth.md), com o que falta de conexão real em cada uma.
 - [ ] `scripts/semear.mjs` rodado em homologação; perfis, sub-tipos e termos conferidos pelo console.
 - [ ] Admin de homologação recriado por convite (`scripts/criar-admin.mjs` novo) para o e-mail de Adriano e para o do Gilmar.
 - [ ] As 10 telas conferidas contra os specs em homologação com Firebase (checklist por tela: lista, criar, editar, mensagens de erro, permissão negada). Feito por Claude sozinho, revisando até estar perfeito, sem chamar Adriano.
 - [ ] Webhook do Mailgrid testado com um bounce real (tarefa 1.17).
 - [ ] App Flutter de homologação abre e autentica no Firebase.
-- [ ] `grep -r supabase apps/ packages/` vazio.
+- [x] 28/11/2026. `grep -ri supabase apps/ packages/` vazio (fora o `apps/web/.env.local`, local e fora do git).
 
 ## Corte
 
