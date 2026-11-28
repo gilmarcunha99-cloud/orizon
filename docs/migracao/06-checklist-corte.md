@@ -27,7 +27,7 @@ Marcar cada item com a data. A migração termina quando todos estiverem marcado
 - [x] 28/11/2026. Fase 2 concluída (Next 16, Zod, fontes, ícones, ESLint); Tailwind fora por decisão.
 - [ ] **[Adriano]** Host da Laks com a imagem Docker de homologação no ar e domínio apontado. Decidido em 28/11: mesmo host do Vinco por enquanto; domínios a enviar.
 - [ ] CI de um job verde (jobs `banco` e `publicar-banco-homolog` removidos em 28/11/2026; falta o CI rodar no PR).
-- [ ] `vercel.json` removido em 28/11/2026; **[Adriano ou Gilmar]** projeto desconectado na Vercel.
+- [x] 28/11/2026. `vercel.json` removido. Decisão de Adriano: a Vercel do Gilmar fica conectada e não é pré-requisito do merge; depois do merge o endereço antigo de homologação mostra "acesso não configurado" até ter as variáveis do Firebase ou ser abandonado. A homologação oficial passa a ser a imagem no host da Laks.
 - [ ] Pasta `supabase/` removida do repositório (as migrações ficam no histórico do git; copiar `supabase/migrations/` para `docs/migracao/historico-sql/` antes, para consulta).
 - [ ] **[Gilmar]** Projeto Supabase `orizon-homolog` pausado ou excluído.
 - [ ] `README.md`, `docs/homologacao.md`, `docs/spec.md` (só stack nova), `docs/specs/*` (seção Banco), `docs/workflows.md`, `CLAUDE.md` reescritos; `docs/analise-stack.md` e `docs/migracao/` ganham uma nota de encerramento com a data.
