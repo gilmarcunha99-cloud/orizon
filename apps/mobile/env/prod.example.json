@@ -1,5 +1,9 @@
 {
   "APP_ENV": "prod",
-  "SUPABASE_URL": "https://SEU-PROJETO-PROD.supabase.co",
-  "SUPABASE_ANON_KEY": "chave-anon-publica-do-projeto-prod"
+  "FIREBASE_PROJECT_ID": "orizon-prod",
+  "FIREBASE_API_KEY": "chave-publica-do-app-no-firebase",
+  "FIREBASE_APP_ID": "1:000000000000:android:0000000000000000",
+  "FIREBASE_MESSAGING_SENDER_ID": "000000000000",
+  "FIREBASE_STORAGE_BUCKET": "orizon-prod.firebasestorage.app",
+  "FIREBASE_IOS_BUNDLE_ID": "br.com.orizon.pass"
 }

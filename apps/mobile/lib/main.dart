@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'core/env.dart';
 import 'core/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (Env.supabaseConfigured) {
-    await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseAnonKey);
+  if (Env.firebaseConfigured) {
+    await Firebase.initializeApp(options: Env.firebaseOptions);
   }
   runApp(const OrizonPassApp());
 }
@@ -63,7 +63,7 @@ class InicioPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  Env.supabaseConfigured ? 'Conectado ao ambiente ${Env.appEnv}.' : 'Ambiente ainda não configurado.',
+                  Env.firebaseConfigured ? 'Conectado ao ambiente ${Env.appEnv}.' : 'Ambiente ainda não configurado.',
                   style: texto.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
