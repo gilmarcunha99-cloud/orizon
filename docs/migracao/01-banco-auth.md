@@ -55,9 +55,11 @@ Branch `migracao/stack`, um commit local por tarefa. "Conexão real pendente" = 
 | Tarefa | Data | Situação |
 |---|---|---|
 | 1.1 | 28/11/2026 | Pronta. `firebase-admin`, `firebase` e `nodemailer` instalados; `lib/firebase-admin.ts` (preguiçoso, `ignoreUndefinedProperties`), `lib/firebase.ts` (SDK web só para o login, sem persistência no navegador), `lib/env.ts`, `firebase.json`, `.firebaserc` (aliases `homolog` e `prod`, sem default), regras negando tudo, `scripts/conferir-firebase.mjs`, Firestore e Auth falsos em `scripts/apoio/`. Conexão real pendente: aguarda `service-account.json` e as variáveis `NEXT_PUBLIC_FIREBASE_*`. |
+| 1.2 | 28/11/2026 | Pronta. `lib/funcionalidades.ts` (27 funcionalidades, numeração do menu), `lib/semente.ts` (10 perfis com permissões iniciais, 6 sub-tipos, termos 1.0; idempotente), `lib/unicos.ts`, `scripts/semear.mjs -P homolog` (recusa se a credencial for de outro projeto), `scripts/testar-funcionalidades.mjs` (5 casos). Conexão real pendente: rodar `semear` em homologação. |
 
 ### Decisões tomadas durante a execução
 
 - 28/11/2026. Ids novos continuam UUID (`crypto.randomUUID()`), inclusive o `uid` dos usuários criados pelo painel: as rotas `/m/<codigo>/<id>` e os links já existentes não mudam.
 - 28/11/2026. `empresas` usa id próprio (UUID) e a unicidade do CNPJ/CPF fica em `unicos/documento_<número>`, em vez de usar o documento como id: o documento pode ser corrigido na ficha, e id não muda.
+- 28/11/2026. Sub-tipos semeados têm id legível (`coordenador-operacoes`) para a semente ser idempotente; os criados pelo Admin usam UUID.
 - 28/11/2026. As regras de negócio ficam em `src/lib/*.ts` recebendo o banco, o Auth e o correio como parâmetro, e importando outros módulos com extensão `.ts` (`allowImportingTsExtensions`). Assim os testes rodam no Node, sem rede, com os falsos de `scripts/apoio/`.
