@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { carregarPainel } from "@/lib/painel";
-import { createClient } from "@/lib/supabase/server";
+import { ehAdmin, pode } from "@/lib/acesso";
+import { usuarioAtual } from "@/lib/sessao";
 import { carregarPerfis, carregarSubtipos, carregarUsuario } from "../../../plataforma/dados";
 import { UsuarioForm } from "../../../plataforma/UsuarioForm";
 import { situacaoAcesso } from "../../../plataforma/acesso";
@@ -14,38 +15,33 @@ import { PatrocinadorPagina } from "../../../cadastros/PatrocinadorPagina";
 type Params = Promise<{ codigo: string; id: string }>;
 type Busca = Promise<{ salvo?: string }>;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Id de documento: UUID dos cadastros novos ou uid do Firebase (contas criadas pelo app). */
+const ID_DOC = /^[A-Za-z0-9_-]{6,128}$/;
 
-export const metadata: Metadata = { title: "Orizon Pass — Cadastro" };
+export const metadata: Metadata = { title: "Orizon Pass: Cadastro" };
 
 /** 2.1 Usuários: cadastro (id = "novo") e edição de uma pessoa. */
 export default async function UsuarioPage({ params, searchParams }: { params: Params; searchParams: Busca }) {
   const { codigo, id } = await params;
   const { salvo } = await searchParams;
-  if (codigo === "cadastros.clientes" && (id === "novo" || UUID.test(id))) return <ClientePagina id={id} salvo={salvo} />;
-  if (codigo === "cadastros.fornecedores" && (id === "novo" || UUID.test(id))) return <FornecedorPagina id={id} salvo={salvo} />;
-  if (codigo === "cadastros.patrocinadores" && (id === "novo" || UUID.test(id))) return <PatrocinadorPagina id={id} salvo={salvo} />;
-  if (codigo !== "cadastros.usuarios" || (id !== "novo" && !UUID.test(id))) notFound();
+  if (codigo === "cadastros.clientes" && (id === "novo" || ID_DOC.test(id))) return <ClientePagina id={id} salvo={salvo} />;
+  if (codigo === "cadastros.fornecedores" && (id === "novo" || ID_DOC.test(id))) return <FornecedorPagina id={id} salvo={salvo} />;
+  if (codigo === "cadastros.patrocinadores" && (id === "novo" || ID_DOC.test(id))) return <PatrocinadorPagina id={id} salvo={salvo} />;
+  if (codigo !== "cadastros.usuarios" || (id !== "novo" && !ID_DOC.test(id))) notFound();
 
   const painel = await carregarPainel();
   const item = painel?.modulos.flatMap((m) => m.itens).find((i) => i.codigo === codigo);
   if (!item) notFound();
 
-  const supabase = await createClient();
-  const [{ data: auth }, { data: podeCriar }, { data: podeEditar }, { data: souAdmin }, perfis, subtipos, usuario] =
-    await Promise.all([
-      supabase.auth.getUser(),
-      supabase.rpc("pode", { f: codigo, a: "criar" }),
-      supabase.rpc("pode", { f: codigo, a: "editar" }),
-      supabase.rpc("eh_admin"),
-      carregarPerfis(),
-      carregarSubtipos(),
-      id === "novo" ? Promise.resolve(null) : carregarUsuario(id),
-    ]);
-  const pode0 = id === "novo" ? podeCriar : podeEditar;
-  const acesso = id !== "novo" && pode0 ? await situacaoAcesso(id) : undefined;
-  if (id !== "novo" && !usuario) notFound();
-  const pode = id === "novo" ? podeCriar : podeEditar;
+  const ator = await usuarioAtual();
+  const podeAqui = pode(ator, codigo, id === "novo" ? "criar" : "editar");
+  const [perfis, subtipos, usuario] = await Promise.all([
+    carregarPerfis(),
+    carregarSubtipos(),
+    id === "novo" || !podeAqui ? Promise.resolve(null) : carregarUsuario(id),
+  ]);
+  if (id !== "novo" && podeAqui && !usuario) notFound();
+  const acesso = id !== "novo" && podeAqui ? await situacaoAcesso(id) : undefined;
 
   const vazio: DadosUsuario = {
     nome: "",
@@ -81,15 +77,15 @@ export default async function UsuarioPage({ params, searchParams }: { params: Pa
             <b>Enviar convite</b> no fim da ficha mais tarde.
           </p>
         )}
-        {pode ? (
+        {podeAqui ? (
           <UsuarioForm
             key={id}
             inicial={usuario?.dados ?? vazio}
             inscricoes={usuario?.inscricoes ?? []}
             perfis={perfis}
             subtipos={subtipos}
-            souEu={auth.user?.id === id}
-            souAdmin={Boolean(souAdmin)}
+            souEu={ator?.uid === id}
+            souAdmin={ehAdmin(ator)}
             acesso={acesso}
           />
         ) : (

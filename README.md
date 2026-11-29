@@ -6,50 +6,63 @@ Plataforma Orizon Sports para gestão de eventos esportivos (corridas de rua e b
 
 ```
 apps/
-  web/        Next.js: login, painel administrativo e portal público (Vercel)
+  web/        Next.js: login, painel administrativo e portal público
   mobile/     Flutter: app Orizon Pass (Android e iOS)
 packages/
   brand/      cores, fontes e logos da marca (fonte única)
-supabase/
-  migrations/ alterações do banco, numeradas, aplicadas em homologação e depois em produção
-  templates/  e-mails de login (código de 6 dígitos e link)
-  seed.sql    dados de teste do ambiente local
-docs/         passo a passo de ambientes e specs das funcionalidades (docs/specs)
+firebase.json, .firebaserc, firestore.rules, firestore.indexes.json
+              configuração do Firebase (projetos homolog e prod, regras e índices do Firestore)
+docs/         briefing, spec, prd, workflows, specs das funcionalidades e o plano da migração de stack
+supabase/     legado da stack antiga: sai no corte da migração (docs/migracao/06-checklist-corte.md)
 .github/      verificações automáticas
 ```
 
+## Stack
+
+Next.js com Firebase (Firestore e Authentication pelo Admin SDK no servidor), e-mail por Nodemailer e Mailgrid,
+validação com Zod, app Flutter com Firebase. É a stack padrão da Laks (a do Vinco); a migração de 28/11/2026 está
+descrita em [docs/migracao/](docs/migracao/README.md).
+
 ## Ambientes
 
-| Ambiente | Branch | Banco (Supabase) | Site | App |
-| --- | --- | --- | --- | --- |
-| Homologação | `homolog` | `orizon-homolog` | deploy da branch `homolog` na Vercel | Orizon Pass HML (`br.com.orizon.pass.hml`) |
-| Produção | `main` | `orizon-prod` (criado após a Fase 1) | deploy de produção na Vercel | Orizon Pass (`br.com.orizon.pass`) |
+| Ambiente | Branch | Firebase | App |
+| --- | --- | --- | --- |
+| Homologação | `homolog` | `orizon-homolog` | Orizon Pass HML (`br.com.orizon.pass.hml`) |
+| Produção | `main` | `orizon-prod` | Orizon Pass (`br.com.orizon.pass`) |
 
 Toda mudança entra por pull request em `homolog`. A `main` só recebe código na liberação da Fase 1.
 Passo a passo de configuração: [docs/homologacao.md](docs/homologacao.md).
 
 ## Rodar localmente
 
-Site:
+Site (em `apps/web`, com Node 22.18 ou superior):
 
-```bash
-cd apps/web
-cp .env.example .env.local   # preencha com os dados do Supabase de homologação
+```powershell
+Copy-Item .env.example .env.local
 npm install
-npm run dev                  # http://localhost:3000
+npm run dev
+```
+
+Preencha o `.env.local` com a configuração do Firebase de homologação e coloque o `service-account.json` em `apps/web`
+(os dois ficam fora do git). Sem conta nenhuma, dá para rodar contra os emuladores do Firebase: veja a seção 7 de
+[docs/homologacao.md](docs/homologacao.md).
+
+Verificações (as mesmas do CI):
+
+```powershell
+npm test; npm run typecheck; npm run lint; npm run build
 ```
 
 App (Android):
 
-```bash
+```powershell
 cd apps/mobile
-cp env/homolog.example.json env/homolog.json   # preencha
+Copy-Item env/homolog.example.json env/homolog.json
 flutter run --flavor homolog --dart-define-from-file=env/homolog.json
 ```
 
-Banco local (opcional, precisa de Docker): `npx supabase start` na raiz aplica as migrações e o `seed.sql`.
-
 ## Documentação
 
+- [docs/briefing.md](docs/briefing.md), [docs/spec.md](docs/spec.md), [docs/prd.md](docs/prd.md), [docs/workflows.md](docs/workflows.md).
 - Specs das funcionalidades: [docs/specs/](docs/specs/README.md).
 - Todo pull request que cria ou muda uma funcionalidade atualiza o spec dela e os documentos afetados no mesmo pull request.

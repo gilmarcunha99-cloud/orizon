@@ -10,6 +10,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Servidor Node enxuto para a imagem Docker (fase 3 da migração, como no Vinco).
+  output: "standalone",
+  // O Admin SDK do Firebase roda só no servidor Node e não deve ser empacotado (mesmo ajuste do Vinco).
+  serverExternalPackages: ["firebase-admin"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

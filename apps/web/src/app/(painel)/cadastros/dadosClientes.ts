@@ -1,5 +1,8 @@
-import { createClient } from "@/lib/supabase/server";
+import "server-only";
+import { contexto } from "@/lib/acao";
+import { carregarEmpresa, eventosDoCliente, listarEmpresas } from "@/lib/empresas";
 import { CLIENTE_VAZIO, type DadosCliente, type EventoCliente } from "./clienteRegras";
+import { deLinha } from "./fornecedorRegras";
 
 export type ClienteLinha = {
   id: string;
@@ -17,49 +20,35 @@ export type ClienteLinha = {
   eventos: number;
 };
 
-/** Erro de leitura não pode virar tela vazia: mostra a falha. */
-function checar(error: { message: string } | null) {
-  if (error) throw new Error(`Falha ao carregar os dados: ${error.message}`);
-}
+const t = (v: unknown) => (v === null || v === undefined || v === "" ? null : String(v));
 
 /** Lista 2.2: clientes não excluídos, com a quantidade de eventos ligados. */
 export async function carregarClientes(): Promise<ClienteLinha[]> {
-  const supabase = await createClient();
-  const [c, ev] = await Promise.all([
-    supabase
-      .from("empresa")
-      .select("id, tipo_pessoa, nome, razao_social, documento, contato_nome, email, celular, telefone, cidade, uf, tipos_inativos")
-      .contains("tipos", ["cliente"])
-      .is("excluido_em", null),
-    supabase.rpc("eventos_do_cliente"),
-  ]);
-  checar(c.error);
-  checar(ev.error);
+  const { db, ator } = await contexto();
+  const [lista, eventos] = await Promise.all([listarEmpresas(db, ator, "cliente"), eventosDoCliente(db, ator)]);
   const conta = new Map<string, number>();
-  for (const e of (ev.data ?? []) as EventoCliente[]) conta.set(e.cliente_id, (conta.get(e.cliente_id) ?? 0) + 1);
-  return (c.data ?? []).map(({ tipos_inativos, ...r }) => ({
-    ...r,
-    ativo: !(tipos_inativos ?? []).includes("cliente"),
+  for (const e of eventos) conta.set(e.cliente_id, (conta.get(e.cliente_id) ?? 0) + 1);
+  return lista.map((r) => ({
+    id: r.id,
+    tipo_pessoa: r.tipo_pessoa === "pf" ? "pf" : "pj",
+    nome: r.nome,
+    razao_social: t(r.razao_social),
+    documento: t(r.documento),
+    contato_nome: t(r.contato_nome),
+    email: t(r.email),
+    celular: t(r.celular),
+    telefone: t(r.telefone),
+    cidade: t(r.cidade),
+    uf: t(r.uf),
+    ativo: r.ativo,
     eventos: conta.get(r.id) ?? 0,
   }));
 }
 
 /** Ficha de um cliente com os eventos ligados. Retorna null se não existir. */
 export async function carregarCliente(id: string): Promise<{ dados: DadosCliente; eventos: EventoCliente[] } | null> {
-  const supabase = await createClient();
-  const [c, ev] = await Promise.all([
-    supabase.from("empresa").select("*").eq("id", id).contains("tipos", ["cliente"]).is("excluido_em", null).maybeSingle(),
-    supabase.rpc("eventos_do_cliente", { p_cliente: id }),
-  ]);
-  checar(c.error);
-  checar(ev.error);
-  if (!c.data) return null;
-  const r = c.data as Record<string, unknown>;
-  const dados = { ...CLIENTE_VAZIO, id };
-  for (const k of Object.keys(CLIENTE_VAZIO) as (keyof DadosCliente)[]) {
-    const v = r[k];
-    if (v !== null && v !== undefined) (dados as Record<string, unknown>)[k] = v;
-  }
-  dados.ativo = !((r.tipos_inativos as string[] | null) ?? []).includes("cliente");
-  return { dados, eventos: (ev.data ?? []) as EventoCliente[] };
+  const { db, ator } = await contexto();
+  const r = await carregarEmpresa(db, ator, "cliente", id);
+  if (!r) return null;
+  return { dados: { ...deLinha(CLIENTE_VAZIO, r), id, ativo: r.ativo }, eventos: await eventosDoCliente(db, ator, id) };
 }

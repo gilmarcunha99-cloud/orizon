@@ -18,7 +18,7 @@ Quem acessa: todo usuário logado; cada um vê só o que o perfil permite.
 | 3 | Eventos | 3.1 Criação, 3.2 Contratos, 3.3 Inscrições, 3.4 Mapa da Arena, 3.5 Resultados, 3.6 Calendário, 3.7 Kit, 3.8 Credenciamento/Check-in |
 | 4 | Financeiro | 4.1 Orçamento, 4.2 Contas à Pagar, 4.3 Contas à Receber, 4.4 Prestação de Contas |
 
-A lista vem da tabela `funcionalidade` (código, módulo, nome, ordem). Funcionalidade ainda não construída mostra só o título.
+A lista vem de `apps/web/src/lib/funcionalidades.ts` (código, módulo, nome, na ordem do menu), testada em `scripts/testar-funcionalidades.mjs`. Funcionalidade ainda não construída mostra só o título.
 
 ## Decisões do Gilmar (27/11)
 - Expositores removido; fica Patrocinadores.

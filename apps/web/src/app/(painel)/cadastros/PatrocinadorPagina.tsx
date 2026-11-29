@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { carregarPainel } from "@/lib/painel";
-import { createClient } from "@/lib/supabase/server";
+import { pode as podeFazer } from "@/lib/acesso";
+import { usuarioAtual } from "@/lib/sessao";
 import { PatrocinadorForm } from "./PatrocinadorForm";
 import { PATROCINADOR_VAZIO } from "./patrocinadorRegras";
 import { carregarPatrocinador } from "./dadosPatrocinadores";
@@ -14,9 +15,9 @@ export async function PatrocinadorPagina({ id, salvo }: { id: string; salvo?: st
   const item = painel?.modulos.flatMap((m) => m.itens).find((i) => i.codigo === CODIGO);
   if (!item) notFound();
 
-  const supabase = await createClient();
-  const [{ data: pode }, patrocinador] = await Promise.all([
-    supabase.rpc("pode", { f: CODIGO, a: id === "novo" ? "criar" : "editar" }),
+  const ator = await usuarioAtual();
+  const pode = podeFazer(ator, CODIGO, id === "novo" ? "criar" : "editar");
+  const [patrocinador] = await Promise.all([
     id === "novo" ? Promise.resolve(null) : carregarPatrocinador(id),
   ]);
   if (id !== "novo" && !patrocinador) notFound();

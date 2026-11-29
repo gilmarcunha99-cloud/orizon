@@ -1,0 +1,21 @@
+# Contexto do build da imagem do site (apps/web/Dockerfile, rodado da raiz do repositório).
+# Segredos e arquivos locais nunca entram na imagem.
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+!apps/web/.env.example
+**/service-account*.json
+**/*.tsbuildinfo
+**/npm-debug.log*
+**/firestore-debug.log
+.git
+.github
+.claude
+.idea
+.vercel
+docs
+supabase
+apps/mobile
+apps/web/scripts
+apps/web/AGENTS.md

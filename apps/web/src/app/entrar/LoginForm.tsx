@@ -2,26 +2,43 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { ArrowIcon, MailIcon } from "@/components/Icons";
 import { PasswordField } from "@/components/PasswordField";
-import { createClient } from "@/lib/supabase/client";
+import { authWeb } from "@/lib/firebase";
 import { authErrorMessage, EMAIL_RE } from "@/lib/validation";
+
+/** Entra com e-mail e senha no Firebase e troca o token por um cookie de sessão (/api/sessao). */
+export async function abrirSessao(email: string, senha: string, manter = true): Promise<string | null> {
+  try {
+    const auth = authWeb();
+    const cred = await signInWithEmailAndPassword(auth, email, senha);
+    const idToken = await cred.user.getIdToken();
+    const r = await fetch("/api/sessao", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken, manter }),
+    });
+    await signOut(auth);
+    if (!r.ok) {
+      const { erro } = (await r.json().catch(() => ({}))) as { erro?: string };
+      return authErrorMessage(erro);
+    }
+    return null;
+  } catch (e) {
+    return authErrorMessage((e as { code?: string; message?: string }).code ?? (e as Error).message);
+  }
+}
 
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [manter, setManter] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [campos, setCampos] = useState({ email: false, senha: false });
   const [enviando, setEnviando] = useState(false);
-
-  // Links de convite/recuperação no formato padrão do Supabase (#access_token=... ou #error=...)
-  // caem aqui pelo Site URL: encaminha para a criação de senha mantendo o fragmento.
-  useEffect(() => {
-    const h = window.location.hash;
-    if (/[#&](access_token|error_code)=/.test(h)) window.location.replace(`/criar-senha${h}`);
-  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -34,11 +51,11 @@ export function LoginForm() {
     }
     setErro(null);
     setEnviando(true);
-    const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password: senha });
+    const falha = await abrirSessao(email.trim().toLowerCase(), senha, manter);
     setEnviando(false);
-    if (error) {
+    if (falha) {
       setCampos({ email: true, senha: true });
-      setErro(authErrorMessage(error.message));
+      setErro(falha);
       return;
     }
     router.replace("/inicio");
@@ -81,7 +98,7 @@ export function LoginForm() {
 
       <div className="row">
         <label className="check">
-          <input type="checkbox" name="manter" defaultChecked /> Manter conectado
+          <input type="checkbox" name="manter" checked={manter} onChange={(e) => setManter(e.target.checked)} /> Manter conectado
         </label>
         <Link href="/esqueci-senha" className="link-strong">
           Esqueci minha senha

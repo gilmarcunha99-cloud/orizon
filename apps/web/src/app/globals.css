@@ -1,5 +1,5 @@
-/* Orizon Pass — estilos base do site (login aprovado em 16/11 e 20/11/2026).
-   Cores e fontes do BrandBook Orizon Sports. Fontes servidas pelo próprio site (@fontsource). Tema claro único (decisão de design). */
+/* Orizon Pass: estilos base do site (login aprovado em 16/11 e 20/11/2026).
+   Cores e fontes do BrandBook Orizon Sports. Fontes servidas pelo próprio site (next/font). Tema claro único (decisão de design). */
 :root {
   --oz-blue: #003E49;
   --oz-blue-hover: #00323A;
@@ -14,8 +14,8 @@
   --oz-line: #C4CACA;
   --oz-danger: #C8372D;
   --oz-success: #1B7A4F;
-  --oz-font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --oz-font-section: 'Oswald', 'Arial Narrow', sans-serif;
+  --oz-font: var(--oz-fonte-poppins, 'Poppins'), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --oz-font-section: var(--oz-fonte-oswald, 'Oswald'), 'Arial Narrow', sans-serif;
   color-scheme: light;
 }
 
@@ -358,3 +358,10 @@ a:focus-visible, button:focus-visible, input[type=checkbox]:focus-visible {
 .pl-convite .pl-b:disabled { opacity: .55; cursor: not-allowed; }
 .pl-vazio-caixa { margin: 0; padding: 14px 16px; border: 1px dashed #C9CFCF; border-radius: 10px; color: var(--oz-muted); font-size: 14px; font-weight: 400; }
 @media (max-width: 700px) { .pl-convite { flex-wrap: wrap; } }
+
+/* Termos de uso e Política de privacidade (páginas públicas). */
+.doc-legal { max-width: 760px; }
+.doc-legal article { display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.6; }
+.doc-legal h2 { margin: 14px 0 0; font-size: 17px; font-weight: 700; }
+.doc-legal p, .doc-legal ul { margin: 0; }
+.doc-legal ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

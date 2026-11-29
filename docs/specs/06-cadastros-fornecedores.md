@@ -33,7 +33,10 @@ Cartão de crédito, Cartão de débito, Cheque, Permuta. O meio usado em cada c
 | Chave inválida | Chave PIX: CNPJ inválido. / CPF inválido. / e-mail inválido. / celular inválido. |
 
 ## Banco
-- Mesma tabela `empresa` (papel `fornecedor`), campos `categorias[]` e `meios_pagamento[]`; gravação por `salvar_fornecedor(...)`, que usa `salvar_empresa('fornecedor', ...)` e grava os itens oferecidos (`fornecedor_item`).
+- Coleção `empresas/{id}` (Firestore, migração de stack de 28/11/2026): `tipos[]` (papéis) e `tiposInativos[]` (situação por papel). Uma empresa por CNPJ/CPF, garantido por `unicos/documento_*`; o mesmo documento em outro papel soma o papel à mesma empresa.
+- Cada tela grava só os seus campos; a padronização (caixa alta, e-mail minúsculo, só dígitos) é feita no servidor.
+- Regras em `apps/web/src/lib/empresas.ts`, testadas em `scripts/testar-empresas.mjs`. Toda gravação vai para `logAuditoria`.
+- Itens oferecidos ficam em `itensOferecidos[]` na própria empresa (só itens das categorias marcadas). Cada item guarda `fornecedoresQtd`, atualizado na mesma transação, para a lista do catálogo mostrar quantos fornecedores oferecem.
 - Código: `apps/web/src/app/(painel)/cadastros/` (partes comuns em `CamposEmpresa.tsx`).
 
 ## Próximo

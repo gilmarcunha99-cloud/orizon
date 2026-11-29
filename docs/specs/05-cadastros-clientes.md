@@ -30,6 +30,7 @@ Quem acessa: perfis com permissão em `cadastros.clientes`.
 | Outros | E-mail financeiro inválido. / CEP inválido. Use 8 dígitos. |
 
 ## Banco
-- Tabela `empresa` com `tipos[]` (papéis) e `tipos_inativos[]` (situação por papel; a coluna `ativo` não é usada).
-- Funções `salvar_empresa(p_tipo, p_id, p_dados)` (grava só os campos enviados), `salvar_cliente`, `empresa_por_documento`, `eventos_do_cliente`.
-- Leitura (RLS) por papel; gatilho `padronizar_empresa`.
+- Coleção `empresas/{id}` (Firestore, migração de stack de 28/11/2026): `tipos[]` (papéis) e `tiposInativos[]` (situação por papel). Uma empresa por CNPJ/CPF, garantido por `unicos/documento_*`; o mesmo documento em outro papel soma o papel à mesma empresa.
+- Cada tela grava só os seus campos; a padronização (caixa alta, e-mail minúsculo, só dígitos) é feita no servidor.
+- Regras em `apps/web/src/lib/empresas.ts`, testadas em `scripts/testar-empresas.mjs`. Toda gravação vai para `logAuditoria`.
+- Eventos do cliente: consulta em `eventos` por `clienteId` (quem vê Clientes vê esses eventos).

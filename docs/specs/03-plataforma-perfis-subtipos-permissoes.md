@@ -31,10 +31,10 @@ Quem acessa: só o Admin (módulo Plataforma).
 - O Admin não aparece na matriz (tem tudo).
 - Ao salvar: "Permissões salvas. Valem no próximo acesso de quem tem esse perfil." Fica registrado no log.
 
-## Banco
-- Tabela `perfil` (codigo texto, nome, descricao, participacao `permanente|eventual|nao_se_aplica`, sistema, ativo, ordem).
-- Tabela `subtipo` (perfil, nome, ativo); tabela `permissao` (perfil, funcionalidade, acao).
-- Função `salvar_permissoes`; função `pode(f, a)` usada pelas telas e pelas regras do banco.
+## Banco (Firestore, migração de stack de 28/11/2026)
+- `perfis/{codigo}`: nome, descricao, participacao `permanente|eventual|nao_se_aplica`, sistema, ativo, ordem e o mapa `permissoes` (funcionalidade para lista de ações; o Admin não tem matriz e o módulo Plataforma nunca entra).
+- `subtipos/{id}`: perfil, nome, ativo. Nomes únicos garantidos por `unicos/perfil_nome_*` e `unicos/subtipo_<perfil>_*`.
+- Regras em `apps/web/src/lib/perfis.ts`, testadas em `scripts/testar-perfis.mjs`. Toda gravação vai para `logAuditoria`.
 
 ## Decisões do Gilmar (27/11)
 - Permanente/Eventual aprovados como acima.

@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import { Brand } from "@/components/Brand";
 import { ConfigPending } from "@/components/ConfigPending";
 import { ForgotPasswordFlow } from "@/app/esqueci-senha/ForgotPasswordFlow";
-import { supabaseConfigured } from "@/lib/env";
+import { firebaseConfigurado } from "@/lib/env";
 
-export const metadata: Metadata = { title: "Orizon Pass — Criar senha" };
+export const metadata: Metadata = { title: "Orizon Pass: Criar senha" };
 
-type SearchParams = Promise<{ token_hash?: string; email?: string }>;
+type SearchParams = Promise<{ email?: string; codigo?: string }>;
 
-/** Destino do link do e-mail de convite (Admin, usuários internos e Atletas importados). */
+/** Destino do botão do e-mail de convite (traz e-mail e código) ou de quem digita o código à mão. */
 export default async function CriarSenhaPage({ searchParams }: { searchParams: SearchParams }) {
-  const { token_hash, email } = await searchParams;
+  const { email, codigo } = await searchParams;
   return (
     <div className="page">
       <main className="card">
         <Brand />
-        {supabaseConfigured ? (
-          <ForgotPasswordFlow modo="convite" tokenHash={token_hash} emailInicial={email ?? ""} />
+        {firebaseConfigurado ? (
+          <ForgotPasswordFlow modo="convite" emailInicial={email ?? ""} codigoInicial={codigo ?? ""} />
         ) : (
           <ConfigPending />
         )}
