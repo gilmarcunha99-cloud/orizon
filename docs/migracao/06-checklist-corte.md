@@ -25,7 +25,7 @@ Marcar cada item com a data. A migração termina quando todos estiverem marcado
 
 - [ ] `homolog` na Vercel apontando para o Firebase (variáveis trocadas) e funcionando: é o momento em que o Gilmar pode voltar a mostrar o sistema na stack nova, antes mesmo do host próprio.
 - [x] 28/11/2026. Fase 2 concluída (Next 16, Zod, fontes, ícones, ESLint); Tailwind fora por decisão.
-- [ ] **[Adriano]** Host da Laks com a imagem Docker de homologação no ar e domínio apontado. Decidido em 28/11: mesmo host do Vinco por enquanto; domínios a enviar.
+- [ ] **[Adriano]** Homologação no ar em `https://staging.orizonpass-98377.gilmar-cunha.200-141-26-187.sslip.io` (endereço definido em 29/11/2026; hoje serve o projeto modelo da hospedagem). Falta saber como publicar lá.
 - [ ] CI de um job verde (jobs `banco` e `publicar-banco-homolog` removidos em 28/11/2026; falta o CI rodar no PR).
 - [x] 28/11/2026. `vercel.json` removido. Decisão de Adriano: a Vercel do Gilmar fica conectada e não é pré-requisito do merge; depois do merge o endereço antigo de homologação mostra "acesso não configurado" até ter as variáveis do Firebase ou ser abandonado. A homologação oficial passa a ser a imagem no host da Laks.
 - [ ] Pasta `supabase/` removida do repositório (as migrações ficam no histórico do git; copiar `supabase/migrations/` para `docs/migracao/historico-sql/` antes, para consulta).
@@ -43,7 +43,8 @@ Marcar cada item com a data. A migração termina quando todos estiverem marcado
 Tomadas em 28/11/2026: código de 6 dígitos no login; `fornecedoresQtd` desnormalizado em `itens`; docs e testes ficam sem commit por enquanto (ninguém mais mexe na pasta); a cadência de PR durante a migração ainda está em aberto.
 
 - [x] 28/11/2026. Repositório fica com o Gilmar, Laks como colaboradora. Secrets do CI no repositório dele; ele desliga a Vercel no corte.
-- [ ] Domínio de homologação e de produção (Adriano envia).
+- [x] 29/11/2026. Domínio de homologação: `staging.orizonpass-98377.gilmar-cunha.200-141-26-187.sslip.io`.
+- [ ] Domínio de produção (Adriano envia).
 - [x] 28/11/2026. Tailwind não será feito.
 - [x] 28/11/2026. Páginas `/termos` e `/privacidade` entram na fase 1 (tarefa 1.18): Claude redige, Adriano revisa.
 - [x] 28/11/2026. Um único PR no fim; homologação feita por Claude sozinho.

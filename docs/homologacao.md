@@ -12,7 +12,7 @@ token passa por chat, código ou commit.
 | `service-account.json` de homologação em `apps/web/` | **Pendente (Adriano)** |
 | Mailgrid da Laks (`cloud25.mailgrid.net.br`, remetente `orizon@laks.net.br`) | Conta definida; falta `MAILGRID_PASS` no `.env.local` |
 | `MAILGRID_WEBHOOK_TOKEN` e `CODIGO_SEGREDO` | **Pendente (Adriano)** |
-| Host da Laks (mesmo do Vinco) e domínios | Fase 3 da migração |
+| Endereço de homologação | `https://staging.orizonpass-98377.gilmar-cunha.200-141-26-187.sslip.io` (informado por Adriano em 29/11/2026). No ar, mas servindo o projeto modelo da hospedagem, não o Orizon (ver seção 4.2) |
 | Homologação local nos emuladores | Feita em 28/11 (ver seção 7) |
 
 ## 1. Firebase: criar os projetos
@@ -72,6 +72,23 @@ npm run imagem -- homolog --env-file caminho\publico-homolog.env
 ```
 
 O arquivo só precisa das `NEXT_PUBLIC_*` (configuração pública); qualquer outra variável nele é ignorada. O comando recusa se o projeto Firebase não for o do ambiente pedido. No fim ele mostra o `docker run`; os segredos de servidor entram ali, por um arquivo que só existe no host. Conferir depois: `/api/saude?completo=1` responde `ok` com `firebase: ok`.
+
+## 4.2 Endereço de homologação (29/11/2026)
+
+`NEXT_PUBLIC_APP_URL` de homologação: `https://staging.orizonpass-98377.gilmar-cunha.200-141-26-187.sslip.io`.
+
+O que responde lá em 29/11/2026, conferido de fora:
+
+- HTTPS válido, com HTTP redirecionando para HTTPS. IP `200.141.26.187`, diferente do host do Vinco (`179.197.74.161`).
+- Um **projeto modelo** ("Meu projeto"): página estática mais uma API que responde `/api/hello` com "O seu projeto está no ar" e `database: ok`. Não é o código do Orizon: `/api/saude` devolve 404 e a tela de entrar não existe.
+- O modelo lê a configuração pública na hora (`/config.js`, variáveis `PUBLIC_*`), em vez de embutir no build, e manda um cabeçalho `Content-Security-Policy` com `connect-src 'self'`.
+
+Falta saber, para publicar o Orizon nesse endereço:
+
+1. Como o código chega lá (repositório e branch ligados, ou envio de imagem Docker) e quem tem acesso ao painel.
+2. Se a hospedagem aceita o `apps/web/Dockerfile` (contexto na raiz, porta 3000) ou exige o formato do modelo.
+3. Se o `connect-src 'self'` é do modelo ou imposto pelo proxy. Se for do proxy, o login quebra: o navegador fala direto com o Firebase Auth. Nesse caso o login passa a ser feito pelo servidor.
+4. Onde se cadastram as variáveis de servidor (`FIREBASE_SERVICE_ACCOUNT_KEY`, `MAILGRID_*`, `CODIGO_SEGREDO`).
 
 ## 5. Criar o Admin
 

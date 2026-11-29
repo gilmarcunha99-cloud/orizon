@@ -35,7 +35,7 @@ Monitoramento, backup do Firestore e domínio de produção: entram no planejame
 |---|---|---|
 | 3.1 | 28/11/2026 | Pronta. `output: "standalone"` no `next.config.ts`; `.dockerignore` na raiz (o contexto do build é a raiz, porque `emails.ts` importa as cores de `packages/brand`). `.next/standalone/server.js` sobe e responde (`/entrar` 200, rotas protegidas indo para `/entrar`); `firebase-admin` vai como pacote externo, sem `.env` nem credencial dentro. |
 | 3.2 | 28/11/2026 | Pronta, sem `docker build` real: esta máquina não tem Docker. `apps/web/Dockerfile` multi-stage `node:22-alpine` (deps, builder, runner), `NEXT_PUBLIC_*` como `ARG`, usuário `nextjs`, porta 3000. O contexto foi reproduzido numa pasta temporária só com o que o `.dockerignore` deixa entrar, e `npm ci` + `npm run build` passaram lá. Falta rodar `docker build` e `docker run` no host. |
-| 3.3 | | **Pendente (Adriano):** acesso ao host do Vinco e domínios de homologação e produção. |
+| 3.3 | 29/11/2026 | Em parte. Endereço de homologação definido por Adriano: `https://staging.orizonpass-98377.gilmar-cunha.200-141-26-187.sslip.io`. O host responde, mas com o projeto modelo da hospedagem, e não é o mesmo host do Vinco (IPs diferentes). **Pendente (Adriano):** como publicar nesse host e as credenciais do Firebase; detalhes em `docs/homologacao.md`, seção 4.2. |
 | 3.4 | 28/11/2026 | Pronta. CI com job `web` (tsc, lint, testes, `npm audit --omit=dev --audit-level=high`, build com `NEXT_PUBLIC_*` fictícias) e `mobile`; jobs `banco` e `publicar-banco-homolog` removidos. A auditoria acusava 5 falhas altas (nodemailer 7 e `@grpc/grpc-js` antigo): nodemailer foi para 10 e entraram os `overrides` do Vinco; zero falhas. Verificação no GitHub só no PR. |
 | 3.5 | 28/11/2026 | Pronta: passo manual em `docs/homologacao.md` (seção 3), com a conferência dos índices antes do deploy. Sem job automático, como no Vinco. |
 | 3.6 | 28/11/2026 | Pronta. `apps/web/vercel.json` removido e documentos sem Vercel como caminho de publicação. Decisão de Adriano: o projeto na Vercel do Gilmar fica conectado e ninguém mexe nele; depois do merge, o endereço antigo mostra "acesso não configurado" (esperado). |
@@ -56,5 +56,7 @@ O host guarda pouco. O site não grava nada em disco: se o host cair ou for troc
 | Segredos de servidor | variáveis de ambiente no host, nunca no repositório nem na imagem |
 
 **Backup do Firestore não está configurado.** É ligado no console do Firebase (backups agendados ou recuperação pontual), não depende do host, e precisa estar ligado antes de existir dado de produção.
+
+**Atualização de 29/11/2026:** a homologação do Orizon não fica no host do Vinco, e sim em `staging.orizonpass-98377.gilmar-cunha.200-141-26-187.sslip.io` (hospedagem com projeto modelo próprio). O parágrafo abaixo vale só como histórico.
 
 **Como o Vinco roda no host: a confirmar.** Em 28/11/2026 Adriano não sabia dizer se é Docker puro ou um painel (Easypanel, Coolify), nem qual proxy cuida do HTTPS; o repositório do Vinco só tem o Dockerfile. A imagem do Orizon serve para os dois casos (porta 3000, `HEALTHCHECK`, variáveis em runtime). Conferir no primeiro acesso ao host e registrar aqui.
